@@ -1,0 +1,253 @@
+/* ============================================================
+   Xaldor's Curious Contraptions — workshop stylesheet
+   PS1/N64-era retro meets esoteric lab notebook.
+   Dark indigo-black, a little gold, monospace-meets-serif.
+   No external assets. Everything is CSS/SVG.
+   ============================================================ */
+
+:root {
+  --ink:        #0b0e1a;   /* chamber dark */
+  --ink-2:      #11162a;   /* panel dark */
+  --ink-3:      #1a2140;   /* raised panel */
+  --parchment:  #e8dfc8;   /* lab-notebook paper text */
+  --parchment-dim: #b8ad8f;
+  --gold:       #d4af37;
+  --gold-dim:   #8a7326;
+  --violet:     #7a5fd0;   /* PS1-era accent */
+  --teal:       #3fae9c;
+  --rule:       #2c3358;
+  --mono: "Courier New", ui-monospace, Menlo, Consolas, monospace;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--ink); }
+
+body {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+  /* faint lab-grid over the dark, like graph paper in a notebook */
+  background:
+    linear-gradient(rgba(212,175,55,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,175,55,0.035) 1px, transparent 1px),
+    var(--ink);
+  background-size: 28px 28px, 28px 28px, auto;
+}
+
+/* ---------- low-poly corner shards (pure CSS triangles) ---------- */
+.shards {
+  position: relative;
+  height: 0;
+}
+.shard {
+  position: absolute;
+  width: 0; height: 0;
+  border-style: solid;
+  opacity: 0.55;
+}
+.shard.a { top: 10px;  left: 4%;  border-width: 0 14px 24px 14px; border-color: transparent transparent var(--violet) transparent; }
+.shard.b { top: 34px;  left: 9%;  border-width: 0 9px 15px 9px;   border-color: transparent transparent var(--teal) transparent; }
+.shard.c { top: 14px;  right: 5%; border-width: 24px 14px 0 14px; border-color: var(--gold-dim) transparent transparent transparent; }
+.shard.d { top: 44px;  right: 10%; border-width: 15px 9px 0 9px;  border-color: var(--violet) transparent transparent transparent; }
+
+/* ---------- header ---------- */
+header.site {
+  border-bottom: 3px double var(--gold);
+  padding: 2.2rem 1rem 1.4rem;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(122,95,208,0.10), transparent 70%);
+}
+header.site .sigil {
+  font-family: var(--mono);
+  color: var(--gold);
+  letter-spacing: 0.35em;
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+header.site h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: normal;
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  color: var(--parchment);
+  text-shadow: 2px 2px 0 rgba(122,95,208,0.45); /* chunky retro offset */
+}
+header.site .motto {
+  font-family: var(--mono);
+  color: var(--parchment-dim);
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+}
+nav.site {
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+nav.site a {
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid var(--gold-dim);
+  padding: 0.25rem 0.8rem;
+  margin: 0 0.25rem;
+  background: var(--ink-2);
+}
+nav.site a:hover { background: var(--ink-3); color: var(--parchment); }
+
+/* ---------- layout ---------- */
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+section { margin-bottom: 2.6rem; }
+
+h2.section-title {
+  font-family: var(--mono);
+  font-weight: normal;
+  font-size: 1.05rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.4rem;
+  margin: 0 0 1.2rem;
+}
+h2.section-title::before { content: "◆ "; color: var(--violet); }
+
+/* ---------- hero ---------- */
+.hero {
+  border: 2px solid var(--gold-dim);
+  background: var(--ink-2);
+  padding: 1.8rem 1.6rem;
+  /* stepped, low-poly corners */
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+}
+.hero p.lede {
+  font-size: 1.25rem;
+  margin: 0 0 0.8rem;
+}
+.hero p { margin: 0.4rem 0; color: var(--parchment); }
+.hero .fine {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--parchment-dim);
+}
+
+/* ---------- project cards ---------- */
+.card {
+  border: 2px solid var(--rule);
+  background: var(--ink-2);
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1.2rem;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.card.featured {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2) 60%);
+}
+.card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.45rem;
+  font-weight: normal;
+}
+.card h3 a { color: var(--parchment); text-decoration: none; }
+.card h3 a:hover { color: var(--gold); }
+.card .tagline {
+  font-style: italic;
+  color: var(--gold);
+  margin: 0.2rem 0 0.7rem;
+}
+.card p { margin: 0.45rem 0; }
+.card .status {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: var(--gold);
+  padding: 0.15rem 0.6rem;
+  margin-top: 0.6rem;
+}
+.card .status.planned {
+  background: transparent;
+  color: var(--parchment-dim);
+  border: 1px dashed var(--parchment-dim);
+}
+.card .more {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+.card .more a { color: var(--teal); }
+
+/* empty-but-designed slot for future specimens */
+.card.vacant {
+  border-style: dashed;
+  color: var(--parchment-dim);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  padding: 2rem 1rem;
+}
+.card.vacant .big { font-size: 1.6rem; color: var(--gold-dim); display: block; margin-bottom: 0.4rem; }
+
+/* ---------- honesty label (the lab-notebook box) ---------- */
+.label-box {
+  border: 1px solid var(--gold-dim);
+  background: #0e1226;
+  padding: 1.1rem 1.3rem;
+  font-size: 0.98rem;
+  position: relative;
+}
+.label-box::before {
+  content: "HONESTY LABEL";
+  position: absolute;
+  top: -0.65rem; left: 1rem;
+  background: var(--ink);
+  padding: 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+}
+.label-box p { margin: 0.4rem 0; }
+
+/* ---------- spec table (notebook ruled) ---------- */
+table.spec {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+table.spec th, table.spec td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+table.spec th {
+  font-family: var(--mono);
+  font-weight: normal;
+  color: var(--gold);
+  width: 30%;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- footer ---------- */
+footer.site {
+  border-top: 3px double var(--gold);
+  padding: 1.4rem 1rem 2rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--parchment-dim);
+}
+footer.site a { color: var(--gold); text-decoration: none; }
+
+@media (max-width: 560px) {
+  header.site h1 { font-size: 1.7rem; }
+  body { font-size: 16px; }
+}
