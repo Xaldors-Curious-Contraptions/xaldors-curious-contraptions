@@ -65,3 +65,10 @@ and add a nav link in both pages' `<nav class="site">`.
   the week of Jan 2, 2027").
 - Every claim about the fly brain stays inside its honesty label:
   reduced circuit edition, the brain does not learn, the attachment learns.
+
+## Support
+
+If you enjoy Xaldor's Curious Contraptions, you can support the work here:
+
+- Ko-fi: https://ko-fi.com/xsaltbath/shop
+- itch.io: https://modernized-mages.itch.io
