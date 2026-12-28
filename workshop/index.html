@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-theme="famicom">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handheld Autoplay Workshop — Standalone Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1 class="font-pixel">HANDHELD AUTOPLAY WORKSHOP</h1>
+      <p class="sub">Load a cartridge, let the auto-driver play, and log what you see.</p>
+    </div>
+    <p class="side-note font-pixel">GB · GBC · GBA LIVE<br>MORE CORES ON THE SHELF</p>
+    <button type="button" id="customize-toggle" class="btn small" aria-expanded="false" aria-controls="customize-panel">🎨 CUSTOMIZE</button>
+  </header>
+
+  <!-- IMPORTANT standalone-edition notice: storage is browser-local. -->
+  <section class="standalone-notice" role="note" aria-label="Important: where this edition keeps your library">
+    <span class="badge">IMPORTANT<br>NOTE</span>
+    <div>
+      <h2>STANDALONE EDITION — YOUR LIBRARY LIVES IN THIS BROWSER</h2>
+      <p>In this edition there is no server and no account: your cartridge shelf,
+      field notes, and save states are stored <strong>only in this browser, on this
+      device</strong>. They will still be here when you come back in the same browser —
+      but <strong>clearing this browser's site data erases them</strong>, and they do
+      not sync to your other devices or to the Muse app version. Keep your ROM
+      files somewhere safe as your backup.</p>
+    </div>
+  </section>
+
+  <!-- Customize panel -->
+  <section id="customize-panel" class="hidden fami-shadow-sm" aria-label="Customize the workshop">
+    <h2>🎨 CUSTOMIZE</h2>
+    <p class="hint">Themes and panel layouts apply instantly and are saved in this
+    browser, like everything else in this edition.</p>
+
+    <h3>THEME</h3>
+    <div class="theme-row" id="theme-row"></div>
+
+    <h3>ARRANGEMENTS</h3>
+    <div class="preset-row" id="preset-row"></div>
+
+    <h3>PANELS — SIZE &amp; ORDER</h3>
+    <div id="element-rows"></div>
+
+    <h3>SAVED LAYOUTS</h3>
+    <p class="hint">Save the current theme, sizes, and panel order as a named layout.
+    Up to 6 slots, kept in this browser.</p>
+    <div class="inline-form">
+      <input id="layout-name" class="text-input" type="text" maxlength="40"
+             placeholder="Name this layout (e.g. Couch mode)" aria-label="Name for the new saved layout">
+      <button type="button" id="layout-save" class="btn small gold">SAVE LAYOUT</button>
+    </div>
+    <p id="layout-status" class="status-line" role="status"></p>
+    <ul class="slot-list-custom" id="layout-slots"></ul>
+    <div class="inline-form" style="margin-top:12px">
+      <button type="button" id="layout-reset" class="btn small">RESET TO DEFAULTS</button>
+    </div>
+  </section>
+
+  <div id="panels">
+    <!-- STAGE -->
+    <div class="panel" data-panel="stage" data-size="l">
+      <div class="cart-bar fami-shadow-sm">
+        <span class="font-pixel" style="font-size:10px">ON STAGE</span>
+        <span class="cart-name" id="cart-name">No cartridge loaded — pick one from the shelf below.</span>
+        <span class="sys-badge hidden" id="cart-badge"></span>
+        <span class="cart-size" id="cart-size"></span>
+      </div>
+      <section class="stage-bezel fami-shadow" aria-label="Game stage">
+        <div class="stage-screen" id="stage-screen">
+          <div class="stage-overlay" id="stage-overlay"></div>
+          <div class="scanlines" aria-hidden="true"></div>
+        </div>
+        <div class="stage-foot">
+          <span class="lbl">AUTO-DRIVER THEATRE</span>
+          <span class="dots" aria-hidden="true">
+            <span style="background:var(--accent)"></span>
+            <span style="background:var(--gold)"></span>
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- DRIVER -->
+    <div class="panel" data-panel="driver" data-size="l">
+      <section class="lcd fami-shadow-sm" aria-label="Auto-driver readout">
+        <div class="row">
+          <span class="tag" id="lcd-mode">AUTO-DRIVER · ADVANCE DIALOGUE</span>
+          <span class="tag" id="lcd-state">❚❚ HELD · STEP 0</span>
+        </div>
+        <p class="step" id="lcd-step" role="status">Load a GB, GBC or GBA cartridge and the driver can run it.</p>
+        <p class="fine">A watch-mode driver: it keeps the game moving with a simple input
+        program so you can observe. It isn't playing to win.</p>
+      </section>
+      <div class="transport">
+        <button type="button" id="btn-play" class="btn go fami-shadow">▶ PLAY</button>
+        <button type="button" id="btn-pause" class="btn primary fami-shadow hidden">❚❚ PAUSE</button>
+        <button type="button" id="btn-next" class="btn small fami-shadow-sm">⏭ NEXT STEP</button>
+        <button type="button" id="btn-restart" class="btn small fami-shadow-sm">↺ RESTART</button>
+        <div class="mode-group" role="group" aria-label="Driver mode">
+          <button type="button" data-mode="dialogue" aria-pressed="true">ADVANCE DIALOGUE</button>
+          <button type="button" data-mode="wander" aria-pressed="false">WANDER / EXPLORE</button>
+          <button type="button" data-mode="fly" aria-pressed="false">🪰 FLY BRAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVE STATES -->
+    <div class="panel" data-panel="states" data-size="l">
+      <section class="panel-box fami-shadow-sm" aria-label="Save states">
+        <h2>📷 SAVE STATES · INSTANT SNAPSHOTS</h2>
+        <p class="lede" id="states-lede">Put a cartridge on stage and its save states will live here.</p>
+        <div id="states-body" class="hidden">
+          <div class="inline-form">
+            <button type="button" id="btn-quick-save" class="btn go fami-shadow">⚡ QUICK SAVE</button>
+            <button type="button" id="btn-load-latest" class="btn gold fami-shadow-sm">📂 LOAD LATEST</button>
+            <span style="font-size:18px;color:var(--dim)">Quick save keeps one slot, replaced each time. Or name a keeper:</span>
+          </div>
+          <div class="inline-form" style="margin-top:10px">
+            <input id="state-label" class="text-input" type="text" maxlength="80"
+                   placeholder="Name this moment (optional)" aria-label="Name for the next save state">
+            <button type="button" id="btn-save-state" class="btn primary fami-shadow-sm">💾 SAVE STATE</button>
+          </div>
+          <p class="status-line hidden" id="states-boot-note">The buttons wake up the moment the game itself starts on stage —
+          a state can only be frozen from a running game.</p>
+          <p class="status-line" id="states-status" role="status"></p>
+          <p class="error-line" id="states-error" role="alert"></p>
+          <ul class="slot-list" id="states-list"></ul>
+          <p class="lede" id="states-empty" style="margin-top:12px">No states for this game yet. Get somewhere interesting, tap QUICK
+          SAVE, and you can jump straight back to that instant whenever you want — the emulator's own save button stores here too.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- CONTROLLER -->
+    <div class="panel" data-panel="controller" data-size="l">
+      <section class="controller fami-shadow" aria-label="Controller" id="controller-box">
+        <div class="shoulders">
+          <button type="button" class="shoulder hidden" data-btn="l" aria-label="L shoulder button">L</button>
+          <span style="width:96px" id="shoulder-l-ph"></span>
+          <span class="ctrl-title" id="ctrl-title">NO SYSTEM<br>CONTROLLER</span>
+          <button type="button" class="shoulder hidden" data-btn="r" aria-label="R shoulder button">R</button>
+          <span style="width:96px" id="shoulder-r-ph"></span>
+        </div>
+        <div class="ctrl-mid">
+          <div class="dpad" role="group" aria-label="D-pad">
+            <span></span>
+            <button type="button" class="pad-btn up" data-btn="up" aria-label="D-pad up">▲</button>
+            <span></span>
+            <button type="button" class="pad-btn left" data-btn="left" aria-label="D-pad left">◀</button>
+            <span class="hole"></span>
+            <button type="button" class="pad-btn right" data-btn="right" aria-label="D-pad right">▶</button>
+            <span></span>
+            <button type="button" class="pad-btn down" data-btn="down" aria-label="D-pad down">▼</button>
+            <span></span>
+          </div>
+          <div class="pills">
+            <div class="row">
+              <div class="pill-wrap" id="pill-select">
+                <button type="button" class="pill" data-btn="select" aria-label="Select button"></button>
+                <span class="pill-lbl">SELECT</span>
+              </div>
+              <div class="pill-wrap" id="pill-start">
+                <button type="button" class="pill" data-btn="start" aria-label="Start button"></button>
+                <span class="pill-lbl">START</span>
+              </div>
+            </div>
+            <p class="hint">Tap any button to send it yourself — lights show what the driver presses.</p>
+          </div>
+          <div class="ab">
+            <div class="ab-wrap b" id="ab-b">
+              <button type="button" class="ab-btn" data-btn="b" aria-label="B button">B</button>
+              <span class="pill-lbl">B · BACK</span>
+            </div>
+            <div class="ab-wrap" id="ab-a">
+              <button type="button" class="ab-btn" data-btn="a" aria-label="A button">A</button>
+              <span class="pill-lbl">A · CONFIRM</span>
+            </div>
+          </div>
+        </div>
+        <p class="ctrl-keys">Pad keys: A = X · B = Z · L = Q · R = W · START = Enter · SELECT = Shift · D-pad = arrow keys</p>
+      </section>
+    </div>
+
+    <!-- SHELF -->
+    <div class="panel" data-panel="shelf" data-size="l">
+      <section class="panel-box fami-shadow-sm" aria-label="ROM library">
+        <div class="shelf-head">
+          <h2>CARTRIDGE SHELF</h2>
+          <div class="shelf-tools">
+            <label>System
+              <select id="system-override" aria-label="System for the next loaded ROM">
+                <option value="auto">Auto-detect from file</option>
+              </select>
+            </label>
+            <button type="button" id="btn-load-rom" class="btn primary small fami-shadow-sm">⬆ LOAD ROM</button>
+          </div>
+        </div>
+        <p class="error-line" id="upload-error" role="alert"></p>
+        <p class="lede" id="shelf-status">Opening the shelf…</p>
+        <div id="shelf-groups"></div>
+      </section>
+    </div>
+
+    <!-- NOTES -->
+    <div class="panel" data-panel="notes" data-size="m">
+      <aside class="panel-box fami-shadow-sm" aria-label="Field notes and bug log">
+        <h2>FIELD NOTES · BUG LOG</h2>
+        <p class="lede">Entries stamp themselves with the game and the driver's current step,
+        and save to this browser the moment you add them.</p>
+        <div class="note-tools">
+          <div class="kind-group" role="group" aria-label="Entry type">
+            <button type="button" class="k-note" data-kind="note" aria-pressed="true">📝 NOTE</button>
+            <button type="button" class="k-bug" data-kind="bug" aria-pressed="false">🐞 BUG</button>
+          </div>
+          <div class="note-input-row">
+            <input id="note-draft" class="text-input" type="text" placeholder="Type, or tap the mic and talk…"
+                   aria-label="Note text">
+            <button type="button" id="btn-mic" class="mic-btn" aria-label="Dictate a note with the microphone" aria-pressed="false">🎤</button>
+          </div>
+          <p class="status-line hidden" id="mic-status" role="status"></p>
+          <p class="lede hidden" id="mic-unsupported">Dictation needs a browser with speech recognition
+          (Chrome works) — typing always works.</p>
+          <button type="button" id="btn-add-note" class="btn primary fami-shadow-sm">ADD ENTRY</button>
+          <p class="error-line" id="note-error" role="alert"></p>
+          <p class="lede" style="margin:0">Stamp: <span id="note-stamp">Driver idle</span></p>
+          <p class="lede" style="margin:0"><strong>About the Fly Brain driver mode (optional, off by default):</strong>
+          a stochastic input generator inspired by the Fly Brain Simulator's input engine — named
+          pools (approach, retreat, probe, groom…) compete to press the buttons, so the patterns
+          wander, poke, startle, and pause in a fly-ish way. It's a watch-mode novelty:
+          it does <em>not</em> understand or play the game, and it costs nothing while
+          the scripted modes are selected.</p>
+          <p class="lede" style="margin:0">Hit a snag with the workshop itself?
+            <a href="TROUBLESHOOTING.md"><strong>Problems &amp; fixes</strong></a> —
+            the field log of every failure this workshop hit and what fixed it.</p>
+        </div>
+        <ul class="note-list" id="note-list"></ul>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p>Standalone edition of the Handheld Autoplay Workshop. The emulator
+    (EmulatorJS, mGBA and Gambatte cores) is self-hosted in the <em>ejs</em> folder
+    next to this page — nothing is fetched from a CDN. Game Boy, Game Boy Color
+    and Game Boy Advance cartridges play; Game Gear, Master System, Lynx,
+    WonderSwan, Neo Geo Pocket and DS files are identified and shelved for
+    future cores. Running into the same walls we did?
+    <a href="TROUBLESHOOTING.md"><strong>Problems &amp; fixes</strong></a> is the
+    troubleshooting log that ships with this edition.</p>
+  </footer>
+
+  <input type="file" id="rom-file" class="hidden" aria-label="Choose a ROM file to load">
+</main>
+<script src="app.js"></script>
+</body>
+</html>
