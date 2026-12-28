@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Maze — Pocket Screensavers (standalone)</title>
+<!--
+  Pocket Screensavers — 3D Maze (web flagship, standalone page)
+  Original art only: brick / wood / star textures are generated procedurally
+  in code at load. No Microsoft assets are used or reproduced.
+
+  Maze generation credit: the seeded Prim's-algorithm generator with dead-end
+  braiding below is adapted in spirit from lassulus/mazegame (maze.js).
+  MIT-style note: that generator logic is used under the terms of the MIT
+  License — permission is hereby granted, free of charge, to use, copy,
+  modify and merge the logic, provided this credit note is retained.
+  Everything else in this file is original Tip-Jar Toys work.
+-->
+<style>
+  html, body { margin:0; padding:0; background:#14101c; color:#e8e2f2;
+    font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 16px 40px; text-align:center; }
+  h1 { font-size:20px; margin:0 0 4px; letter-spacing:1px; }
+  p.sub { margin:0 0 18px; color:#a99fc4; font-size:13px; }
+  .stage { display:inline-block; padding:14px; background:#241b36; border:3px solid #4a3a75;
+    border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.5); position:relative; }
+  canvas { width:720px; height:480px; max-width:86vw; image-rendering:pixelated;
+    image-rendering:crisp-edges; background:#000; display:block; touch-action:none; }
+  .hud { margin:14px 0 4px; font-size:15px; }
+  .hud b { color:#ffd76a; }
+  .keys { margin-top:10px; font-size:12px; color:#a99fc4; line-height:1.7; }
+  .touch { display:none; gap:10px; justify-content:center; margin-top:14px; }
+  .touch button { background:#372a55; color:#e8e2f2; border:2px solid #5d4a94; border-radius:8px;
+    padding:12px 20px; font:inherit; font-size:18px; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .touch button:active { background:#463670; border-color:#ffd76a; }
+  @media (pointer:coarse) { .touch { display:flex; } }
+  footer { margin-top:18px; font-size:11px; color:#6f6391; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>POCKET SCREENSAVERS</h1>
+  <p class="sub">A Tip-Jar Toy &middot; 3D Maze &middot; standalone web edition</p>
+  <div class="stage">
+    <canvas id="scr" width="480" height="320"></canvas>
+  </div>
+  <p class="hud">Maze <b id="count">1</b> &middot; find the gold star</p>
+  <div class="touch">
+    <button id="tL" aria-label="Turn left">&#9664;</button>
+    <button id="tF" aria-label="Forward">&#9650;</button>
+    <button id="tB" aria-label="Back">&#9660;</button>
+    <button id="tR" aria-label="Turn right">&#9654;</button>
+  </div>
+  <p class="keys">Arrows / WASD &mdash; move &amp; turn &middot; drag on the maze &mdash; turn<br>
+    P or Esc &mdash; pause &middot; M &mdash; screensaver menu</p>
+  <footer>Maze generator logic adapted from lassulus/mazegame (maze.js), MIT License.<br>
+    All textures drawn procedurally in code &mdash; original art, no borrowed assets.</footer>
+</div>
+<script>
+'use strict';
+/* ================= RNG (mulberry32, seeded) ================= */
+function mulberry32(seed){ let a = seed >>> 0; return function(){
+  a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ================= Maze generation =================
+   Seeded Prim's algorithm + braiding, adapted in spirit from
+   lassulus/mazegame's maze.js (MIT — see header comment).
+   Grid of cells; walls between cells; Prim grows a spanning tree from a
+   frontier list; braiding then knocks through most dead-end walls so the
+   maze has loops and plays fair in first person. Exit = BFS-farthest cell
+   from spawn. Tiles: 1 = wall, 0 = open. Tile grid is (2*cells+1) square. */
+function generateMaze(cells, seed){
+  const rng = mulberry32(seed);
+  const W = cells, H = cells;
+  // cell walls: for each cell, walls to E and S kept in arrays; visited set
+  const visited = new Uint8Array(W * H);
+  const wallE = new Uint8Array(W * H).fill(1); // wall to the east of cell
+  const wallS = new Uint8Array(W * H).fill(1); // wall to the south of cell
+  const idx = (x, y) => y * W + x;
+  const frontier = [];
+  const startX = 0, startY = 0;
+  visited[idx(startX, startY)] = 1;
+  function pushFrontier(x, y){
+    if (x > 0     && !visited[idx(x-1, y)]) frontier.push([x-1, y, x, y]);
+    if (x < W - 1 && !visited[idx(x+1, y)]) frontier.push([x+1, y, x, y]);
+    if (y > 0     && !visited[idx(x, y-1)]) frontier.push([x, y-1, x, y]);
+    if (y < H - 1 && !visited[idx(x, y+1)]) frontier.push([x, y+1, x, y]);
+  }
+  pushFrontier(startX, startY);
+  while (frontier.length){
+    const fi = Math.floor(rng() * frontier.length);
+    const [cx, cy, px, py] = frontier[fi];
+    frontier.splice(fi, 1);
+    if (visited[idx(cx, cy)]) continue;
+    visited[idx(cx, cy)] = 1;
+    // knock the wall between (cx,cy) and its visited parent (px,py)
+    if (cx === px + 1) wallE[idx(px, py)] = 0;      // parent west of cell
+    if (cx === px - 1) wallE[idx(cx, cy)] = 0;      // parent east of cell
+    if (cy === py + 1) wallS[idx(px, py)] = 0;      // parent north of cell
+    if (cy === py - 1) wallS[idx(cx, cy)] = 0;      // parent south of cell
+    pushFrontier(cx, cy);
+  }
+  // Braiding: open ~75% of dead ends into loops
+  function openDirs(x, y){
+    const d = [];
+    if (x > 0     && !wallE[idx(x-1, y)]) d.push('W');
+    if (x < W - 1 && !wallE[idx(x, y)])   d.push('E');
+    if (y > 0     && !wallS[idx(x, y-1)]) d.push('N');
+    if (y < H - 1 && !wallS[idx(x, y)])   d.push('S');
+    return d;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    if (openDirs(x, y).length !== 1) continue;      // not a dead end
+    if (rng() > 0.75) continue;                     // keep a few dead ends
+    const closed = [];
+    if (x > 0     && wallE[idx(x-1, y)]) closed.push('W');
+    if (x < W - 1 && wallE[idx(x, y)])   closed.push('E');
+    if (y > 0     && wallS[idx(x, y-1)]) closed.push('N');
+    if (y < H - 1 && wallS[idx(x, y)])   closed.push('S');
+    if (!closed.length) continue;
+    const dir = closed[Math.floor(rng() * closed.length)];
+    if (dir === 'W') wallE[idx(x-1, y)] = 0;
+    if (dir === 'E') wallE[idx(x, y)] = 0;
+    if (dir === 'N') wallS[idx(x, y-1)] = 0;
+    if (dir === 'S') wallS[idx(x, y)] = 0;
+  }
+  // Expand cells+walls into a tile grid
+  const T = 2 * cells + 1;
+  const grid = new Uint8Array(T * T).fill(1);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    grid[(2*y+1) * T + (2*x+1)] = 0;
+    if (!wallE[idx(x, y)]) grid[(2*y+1) * T + (2*x+2)] = 0;
+    if (!wallS[idx(x, y)]) grid[(2*y+2) * T + (2*x+1)] = 0;
+  }
+  // Exit: BFS farthest cell from spawn cell
+  const dist = new Int32Array(W * H).fill(-1);
+  const q = [[startX, startY]]; dist[idx(startX, startY)] = 0;
+  let far = [startX, startY];
+  while (q.length){
+    const [x, y] = q.shift();
+    far = [x, y];
+    for (const d of openDirs(x, y)){
+      const nx = x + (d === 'E' ? 1 : d === 'W' ? -1 : 0);
+      const ny = y + (d === 'S' ? 1 : d === 'N' ? -1 : 0);
+      if (dist[idx(nx, ny)] === -1){ dist[idx(nx, ny)] = dist[idx(x, y)] + 1; q.push([nx, ny]); }
+    }
+  }
+  return { grid, T, cells,
+    spawn: { x: 1.5, y: 1.5 },
+    exit:  { x: 2 * far[0] + 1.5, y: 2 * far[1] + 1.5, cellX: far[0], cellY: far[1] },
+    exitDist: dist[idx(far[0], far[1])] };
+}
+
+/* ================= Procedural textures (64x64, original) ================= */
+const TEX = 64;
+function makeTex(draw){
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  draw(c.getContext('2d'));
+  return c.getContext('2d').getImageData(0, 0, TEX, TEX).data;
+}
+function texPixel(data, x, y){ const i = (y * TEX + x) * 4; return [data[i], data[i+1], data[i+2]]; }
+// Red brick: offset rows, sandy mortar, per-brick shade jitter (seeded, stable)
+const brickTex = makeTex(g => {
+  const rng = mulberry32(1234);
+  g.fillStyle = '#b8a88f'; g.fillRect(0, 0, TEX, TEX);            // mortar
+  const bh = 8, bw = 16;
+  for (let row = 0; row < TEX / bh; row++){
+    const off = (row % 2) * (bw / 2);
+    for (let bx = -1; bx < TEX / bw + 1; bx++){
+      const j = (rng() - 0.5) * 36;
+      const r = Math.round(148 + j), gg = Math.round(44 + j * 0.5), b = Math.round(34 + j * 0.4);
+      g.fillStyle = 'rgb(' + r + ',' + gg + ',' + b + ')';
+      g.fillRect(bx * bw + off + 1, row * bh + 1, bw - 2, bh - 2);
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.fillRect(bx * bw + off + 1, row * bh + 1, bw - 2, 2);    // top light
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      g.fillRect(bx * bw + off + 1, row * bh + bh - 3, bw - 2, 2); // bottom shade
+      for (let s = 0; s < 7; s++){                                // speckle
+        g.fillStyle = 'rgba(0,0,0,' + (0.05 + rng() * 0.1) + ')';
+        g.fillRect(bx * bw + off + 2 + rng() * (bw - 4), row * bh + 2 + rng() * (bh - 4), 1, 1);
+      }
+    }
+  }
+});
+// Wood planks: vertical grain planks for the floor
+const woodTex = makeTex(g => {
+  const rng = mulberry32(777);
+  const pw = 16;
+  for (let p = 0; p < TEX / pw; p++){
+    const j = (rng() - 0.5) * 22;
+    g.fillStyle = 'rgb(' + (146 + j|0) + ',' + (102 + j|0) + ',' + (56 + j|0) + ')';
+    g.fillRect(p * pw, 0, pw, TEX);
+    for (let s = 0; s < 26; s++){                                 // grain streaks
+      g.fillStyle = 'rgba(70,44,18,' + (0.08 + rng() * 0.14) + ')';
+      const gx = p * pw + 2 + rng() * (pw - 4);
+      g.fillRect(gx, rng() * TEX, 1, 4 + rng() * 14);
+    }
+    g.fillStyle = 'rgba(40,24,8,0.85)'; g.fillRect(p * pw, 0, 1, TEX);  // seam
+    g.fillStyle = 'rgba(255,230,180,0.13)'; g.fillRect(p * pw + 1, 0, 1, TEX);
+    const joint = Math.floor(rng() * TEX);                        // butt joint
+    g.fillStyle = 'rgba(40,24,8,0.7)'; g.fillRect(p * pw, joint, pw, 1);
+  }
+});
+// Exit sprite: gold star on transparent ground (original drawing)
+const starTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.translate(TEX/2, TEX/2);
+  g.beginPath();
+  for (let i = 0; i < 10; i++){
+    const r = i % 2 === 0 ? 26 : 11, a = -Math.PI/2 + i * Math.PI/5;
+    g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  g.closePath();
+  g.fillStyle = '#ffd23e'; g.fill();
+  g.lineWidth = 4; g.strokeStyle = '#a86e00'; g.stroke();
+  g.beginPath(); g.arc(-6, -7, 5, 0, 7); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fill();
+  return g.getImageData(0, 0, TEX, TEX).data;
+})();
+// Start sprite: green checkered "START" rug disc (original drawing)
+const startTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.beginPath(); g.arc(32, 32, 29, 0, 7);
+  g.fillStyle = '#1d7a3a'; g.fill();
+  g.lineWidth = 4; g.strokeStyle = '#e8f5e8'; g.stroke();
+  g.fillStyle = '#ffffff'; g.font = 'bold 13px monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('START', 32, 32);
+  return g.getImageData(0, 0, TEX, TEX).data;
+})();
+
+/* ================= Renderer (240x160 framebuffer, upscaled) ================= */
+const VW = 240, VH = 160, HORIZON = VH / 2;
+const canvas = document.getElementById('scr');
+const ctx = canvas.getContext('2d');
+const fbCanvas = document.createElement('canvas'); fbCanvas.width = VW; fbCanvas.height = VH;
+const fbCtx = fbCanvas.getContext('2d');
+const fb = fbCtx.createImageData(VW, VH);
+const pix = new Uint32Array(fb.data.buffer);
+const ABGR = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+const CEIL = ABGR(104, 104, 112), CEIL_FAR = ABGR(58, 58, 66);
+const zbuf = new Float32Array(VW);
+
+const state = {
+  seedBase: (Math.random() * 1e9) | 0,
+  mazeNum: 0, maze: null,
+  px: 1.5, py: 1.5, dirX: 1, dirY: 0, planeX: 0, planeY: 0.66,
+  paused: false, menu: false, cleared: 0, clearTimer: 0,
+  keys: {}, dragTurn: 0
+};
+function newMaze(){
+  state.mazeNum++;
+  state.maze = generateMaze(11, state.seedBase + state.mazeNum * 7919);
+  state.px = state.maze.spawn.x; state.py = state.maze.spawn.y;
+  state.dirX = 1; state.dirY = 0; state.planeX = 0; state.planeY = 0.66;
+  const el = document.getElementById('count'); if (el) el.textContent = state.mazeNum;
+}
+function isWall(x, y){
+  const m = state.maze;
+  const tx = Math.floor(x), ty = Math.floor(y);
+  if (tx < 0 || ty < 0 || tx >= m.T || ty >= m.T) return true;
+  return m.grid[ty * m.T + tx] === 1;
+}
+/* Movement with axis-separated collision -> wall sliding */
+function step(dt){
+  if (state.paused || state.menu) return;
+  if (state.clearTimer > 0){ state.clearTimer -= dt; if (state.clearTimer <= 0) newMaze(); return; }
+  const ROT = 2.5, SPD = 3.0, R = 0.2;
+  let rot = 0;
+  if (state.keys.ArrowLeft  || state.keys.KeyA) rot += 1;
+  if (state.keys.ArrowRight || state.keys.KeyD) rot -= 1;
+  rot += state.dragTurn;
+  if (rot){
+    const a = rot * ROT * dt, cos = Math.cos(a), sin = Math.sin(a);
+    const dx = state.dirX, dy = state.dirY;
+    state.dirX = dx * cos - dy * sin; state.dirY = dx * sin + dy * cos;
+    const px = state.planeX, py = state.planeY;
+    state.planeX = px * cos - py * sin; state.planeY = px * sin + py * cos;
+  }
+  let mx = 0, my = 0;
+  if (state.keys.ArrowUp   || state.keys.KeyW){ mx += state.dirX; my += state.dirY; }
+  if (state.keys.ArrowDown || state.keys.KeyS){ mx -= state.dirX; my -= state.dirY; }
+  if (mx || my){
+    const len = Math.hypot(mx, my); mx = mx / len * SPD * dt; my = my / len * SPD * dt;
+    const nx = state.px + mx;
+    if (!isWall(nx + Math.sign(mx) * R, state.py - R + 0.01) &&
+        !isWall(nx + Math.sign(mx) * R, state.py + R - 0.01) &&
+        !isWall(nx + Math.sign(mx) * R, state.py)) state.px = nx;
+    const ny = state.py + my;
+    if (!isWall(state.px - R + 0.01, ny + Math.sign(my) * R) &&
+        !isWall(state.px + R - 0.01, ny + Math.sign(my) * R) &&
+        !isWall(state.px, ny + Math.sign(my) * R)) state.py = ny;
+  }
+  // Exit reached?
+  const ex = state.maze.exit.x - state.px, ey = state.maze.exit.y - state.py;
+  if (ex * ex + ey * ey < 0.45 * 0.45){
+    state.cleared++; state.clearTimer = 1.8;
+  }
+}
+function render(){
+  const m = state.maze;
+  // Ceiling (grey, distance-darkened toward horizon) + floor casting
+  for (let y = 0; y < HORIZON; y++){
+    const t = y / HORIZON, c = ABGR(
+      (CEIL & 255) * (0.45 + 0.55 * t) | 0,
+      ((CEIL >> 8) & 255) * (0.45 + 0.55 * t) | 0,
+      ((CEIL >> 16) & 255) * (0.45 + 0.55 * t) | 0);
+    for (let x = 0; x < VW; x++) pix[y * VW + x] = c;
+  }
+  // Floor casting (wood texture)
+  const rayLX = state.dirX - state.planeX, rayLY = state.dirY - state.planeY;
+  const rayRX = state.dirX + state.planeX, rayRY = state.dirY + state.planeY;
+  for (let y = HORIZON; y < VH; y++){
+    const p = y - HORIZON + 0.001;
+    const rowDist = (0.5 * VH) / p / 2.2;
+    const stepX = rowDist * (rayRX - rayLX) / VW, stepY = rowDist * (rayRY - rayLY) / VW;
+    let fx = state.px + rowDist * rayLX, fy = state.py + rowDist * rayLY;
+    const shade = Math.max(0.25, 1 - rowDist / 14);
+    for (let x = 0; x < VW; x++){
+      const tx = ((Math.floor(fx * TEX) % TEX) + TEX) % TEX;
+      const ty = ((Math.floor(fy * TEX) % TEX) + TEX) % TEX;
+      const [r, g, b] = texPixel(woodTex, tx, ty);
+      pix[y * VW + x] = ABGR(r * shade | 0, g * shade | 0, b * shade | 0);
+      fx += stepX; fy += stepY;
+    }
+  }
+  // Walls (DDA raycast, textured, N/S vs E/W shading + distance shading)
+  for (let x = 0; x < VW; x++){
+    const cam = 2 * x / VW - 1;
+    const rdx = state.dirX + state.planeX * cam, rdy = state.dirY + state.planeY * cam;
+    let mapX = Math.floor(state.px), mapY = Math.floor(state.py);
+    const dDX = Math.abs(1 / (rdx || 1e-9)), dDY = Math.abs(1 / (rdy || 1e-9));
+    let stepX, stepY, sDX, sDY;
+    if (rdx < 0){ stepX = -1; sDX = (state.px - mapX) * dDX; } else { stepX = 1; sDX = (mapX + 1 - state.px) * dDX; }
+    if (rdy < 0){ stepY = -1; sDY = (state.py - mapY) * dDY; } else { stepY = 1; sDY = (mapY + 1 - state.py) * dDY; }
+    let side = 0, guard = 0;
+    while (guard++ < 64){
+      if (sDX < sDY){ sDX += dDX; mapX += stepX; side = 0; } else { sDY += dDY; mapY += stepY; side = 1; }
+      if (mapX < 0 || mapY < 0 || mapX >= m.T || mapY >= m.T) break;
+      if (m.grid[mapY * m.T + mapX] === 1) break;
+    }
+    const dist = side === 0 ? sDX - dDX : sDY - dDY;
+    zbuf[x] = dist;
+    const lineH = Math.min(VH * 3, VH / Math.max(dist, 0.02));
+    const y0 = Math.max(0, Math.floor(HORIZON - lineH / 2)), y1 = Math.min(VH - 1, Math.ceil(HORIZON + lineH / 2));
+    let wallX = side === 0 ? state.py + dist * rdy : state.px + dist * rdx;
+    wallX -= Math.floor(wallX);
+    let tx = Math.floor(wallX * TEX);
+    if (side === 0 && rdx > 0) tx = TEX - 1 - tx;
+    if (side === 1 && rdy < 0) tx = TEX - 1 - tx;
+    const shade = (side === 1 ? 0.72 : 1.0) * Math.max(0.18, 1 - dist / 16);
+    const texStep = TEX / lineH;
+    let texPos = (y0 - HORIZON + lineH / 2) * texStep;
+    for (let y = y0; y <= y1; y++){
+      const ty = Math.floor(texPos) & (TEX - 1); texPos += texStep;
+      const [r, g, b] = texPixel(brickTex, tx, ty);
+      pix[y * VW + x] = ABGR(r * shade | 0, g * shade | 0, b * shade | 0);
+    }
+  }
+  // Sprites (exit star, start rug), far to near, zbuffer-clipped per column
+  const sprites = [
+    { x: m.exit.x, y: m.exit.y, tex: starTex, scale: 0.62, vMove: -8 },
+    { x: m.spawn.x, y: m.spawn.y, tex: startTex, scale: 0.5, vMove: 46 }
+  ].map(s => ({ ...s, d2: (s.x - state.px) ** 2 + (s.y - state.py) ** 2 }))
+   .sort((a, b) => b.d2 - a.d2);
+  const invDet = 1 / (state.planeX * state.dirY - state.dirX * state.planeY);
+  for (const s of sprites){
+    const relX = s.x - state.px, relY = s.y - state.py;
+    const trX = invDet * (state.dirY * relX - state.dirX * relY);
+    const trY = invDet * (-state.planeY * relX + state.planeX * relY);
+    if (trY <= 0.15) continue;
+    const screenX = (VW / 2) * (1 + trX / trY);
+    const size = Math.abs(VH / trY) * s.scale;
+    const yOff = (VH / trY) * (s.vMove / 64);
+    const x0 = Math.max(0, Math.floor(screenX - size / 2)), x1 = Math.min(VW - 1, Math.ceil(screenX + size / 2));
+    const y0 = Math.max(0, Math.floor(HORIZON - size / 2 + yOff)), y1 = Math.min(VH - 1, Math.ceil(HORIZON + size / 2 + yOff));
+    for (let x = x0; x <= x1; x++){
+      if (trY >= zbuf[x]) continue;
+      const tx = Math.floor((x - (screenX - size / 2)) / size * TEX);
+      if (tx < 0 || tx >= TEX) continue;
+      for (let y = y0; y <= y1; y++){
+        const ty = Math.floor((y - (HORIZON - size / 2 + yOff)) / size * TEX);
+        if (ty < 0 || ty >= TEX) continue;
+        const i = (ty * TEX + tx) * 4;
+        if (s.tex[i + 3] < 128) continue;
+        const shade = Math.max(0.3, 1 - trY / 14);
+        pix[y * VW + x] = ABGR(s.tex[i] * shade | 0, s.tex[i+1] * shade | 0, s.tex[i+2] * shade | 0);
+      }
+    }
+  }
+  fbCtx.putImageData(fb, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(fbCanvas, 0, 0, canvas.width, canvas.height);
+  // Overlays
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (state.clearTimer > 0){
+    ctx.fillStyle = 'rgba(10,8,20,0.55)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 30px monospace';
+    ctx.fillText('MAZE ' + state.mazeNum + ' CLEARED!', canvas.width/2, canvas.height/2 - 16);
+    ctx.fillStyle = '#e8e2f2'; ctx.font = '15px monospace';
+    ctx.fillText('Solved: ' + state.cleared + ' — next maze coming up…', canvas.width/2, canvas.height/2 + 18);
+  } else if (state.paused){
+    ctx.fillStyle = 'rgba(10,8,20,0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 34px monospace';
+    ctx.fillText('PAUSED', canvas.width/2, canvas.height/2 - 12);
+    ctx.fillStyle = '#e8e2f2'; ctx.font = '14px monospace';
+    ctx.fillText('P or Esc to resume', canvas.width/2, canvas.height/2 + 22);
+  } else if (state.menu){
+    ctx.fillStyle = 'rgba(10,8,20,0.78)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 20px monospace';
+    ctx.fillText('SELECT SCREENSAVER', canvas.width/2, 52);
+    ctx.fillStyle = '#e8e2f2'; ctx.font = '14px monospace';
+    const names = ['Flying Toasters','Mystify','Starfield','Pipes','DVD','Bubbles','Ribbons','Matrix','Aurora','3D Maze — you are here'];
+    names.forEach((n, i) => ctx.fillText((i+1) + ' · ' + n, canvas.width/2, 84 + i * 20));
+    ctx.fillStyle = '#a99fc4'; ctx.font = '12px monospace';
+    ctx.fillText('Full bundle lives on the main demo page — M or Esc to return', canvas.width/2, 300);
+  }
+}
+
+/* ================= Input ================= */
+addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Escape' && state.menu){ state.menu = false; }
+  else if (e.code === 'KeyP' || e.code === 'Escape'){ state.paused = !state.paused; }
+  else if (e.code === 'KeyM'){ state.menu = !state.menu; }
+  state.keys[e.code] = true;
+});
+addEventListener('keyup', e => { state.keys[e.code] = false; });
+// Drag to turn
+let dragX = null;
+canvas.addEventListener('pointerdown', e => { dragX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (dragX === null) return;
+  state.dragTurn = -Math.max(-1, Math.min(1, (e.clientX - dragX) / 40));
+});
+canvas.addEventListener('pointerup', () => { dragX = null; state.dragTurn = 0; });
+canvas.addEventListener('pointercancel', () => { dragX = null; state.dragTurn = 0; });
+// Touch buttons
+function bindBtn(id, code){
+  const el = document.getElementById(id); if (!el) return;
+  const on = e => { e.preventDefault(); state.keys[code] = true; };
+  const off = e => { e.preventDefault(); state.keys[code] = false; };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
+  el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
+}
+bindBtn('tL', 'ArrowLeft'); bindBtn('tR', 'ArrowRight');
+bindBtn('tF', 'ArrowUp');   bindBtn('tB', 'ArrowDown');
+
+/* ================= Main loop ================= */
+newMaze();
+let last = performance.now(), fpsFrames = 0, fpsTime = 0, fps = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  step(dt); render();
+  fpsFrames++; fpsTime += dt;
+  if (fpsTime >= 0.5){ fps = Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* Test hook (headless harness): not used by gameplay */
+window.__MAZE__ = { state, generateMaze, step, render, newMaze, isWall,
+  get fps(){ return fps; } };
+</script>
+</body>
+</html>
