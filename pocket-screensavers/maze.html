@@ -273,8 +273,12 @@ function step(dt){
   if (state.clearTimer > 0){ state.clearTimer -= dt; if (state.clearTimer <= 0) newMaze(); return; }
   const ROT = 2.5, SPD = 3.0, R = 0.2;
   let rot = 0;
-  if (state.keys.ArrowLeft  || state.keys.KeyA) rot += 1;
-  if (state.keys.ArrowRight || state.keys.KeyD) rot -= 1;
+  /* Sign convention: with the y-down grid, a positive rotation angle
+     turns dir toward the camera-plane side, i.e. RIGHT (clockwise).
+     Left must therefore feed a negative rot. (Was inverted: Left
+     turned right and vice versa — fixed 2026-12-28.) */
+  if (state.keys.ArrowLeft  || state.keys.KeyA) rot -= 1;
+  if (state.keys.ArrowRight || state.keys.KeyD) rot += 1;
   rot += state.dragTurn;
   if (rot){
     const a = rot * ROT * dt, cos = Math.cos(a), sin = Math.sin(a);
@@ -318,7 +322,12 @@ function render(){
   const rayRX = state.dirX + state.planeX, rayRY = state.dirY + state.planeY;
   for (let y = HORIZON; y < VH; y++){
     const p = y - HORIZON + 0.001;
-    const rowDist = (0.5 * VH) / p / 2.2;
+    /* Must match the wall projection exactly: walls use lineH = VH/dist
+       with the eye at 0.5 units, so a floor point at distance d sits
+       p = (0.5*VH)/d rows below the horizon. (A stray /2.2 divisor made
+       the floor read 2.2x too near and slide against the wall bases —
+       fixed 2026-12-28.) */
+    const rowDist = (0.5 * VH) / p;
     const stepX = rowDist * (rayRX - rayLX) / VW, stepY = rowDist * (rayRY - rayLY) / VW;
     let fx = state.px + rowDist * rayLX, fy = state.py + rowDist * rayLY;
     const shade = Math.max(0.25, 1 - rowDist / 14);
@@ -437,7 +446,7 @@ let dragX = null;
 canvas.addEventListener('pointerdown', e => { dragX = e.clientX; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (dragX === null) return;
-  state.dragTurn = -Math.max(-1, Math.min(1, (e.clientX - dragX) / 40));
+  state.dragTurn = Math.max(-1, Math.min(1, (e.clientX - dragX) / 40));
 });
 canvas.addEventListener('pointerup', () => { dragX = null; state.dragTurn = 0; });
 canvas.addEventListener('pointercancel', () => { dragX = null; state.dragTurn = 0; });
