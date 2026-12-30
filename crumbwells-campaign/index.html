@@ -1,0 +1,2020 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Crumbwell's Campaign</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+:root{
+  --bg:#241209; --surface:#3a2113; --ink:#2b1810; --cream:#fff6e8; --paper:#ffedd5;
+  --dim:#7a5a3a; --dimlight:#d6b48c; --gold:#d98e4a; --red:#c2452d; --pink:#ef5d7a;
+  --purple:#7a4fd0; --green:#4d9e63; --blue:#2b7ea6; --line:#e5cba3; --track:#e8dcc8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--paper);font-family:"Nunito",system-ui,sans-serif;padding-bottom:2.5rem}
+.font-display{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;min-height:2rem}
+button:disabled{cursor:default}
+img{display:block}
+.wrap{max-width:64rem;margin:0 auto;padding:0 .75rem}
+@media(min-width:640px){.wrap{padding:0 1rem}}
+h1.gametitle{font-size:1.9rem;margin:.9rem 0 .4rem;font-weight:800}
+h1.gametitle small{display:block;font-size:.95rem;font-weight:600;color:var(--dimlight)}
+.banner{position:relative;margin-top:.5rem;border-radius:24px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+.banner img{width:100%;height:9rem;object-fit:cover}
+@media(min-width:640px){.banner img{height:12rem}}
+.banner .overlay{position:absolute;left:0;right:0;bottom:0;padding:2rem .9rem .8rem;background:linear-gradient(to top,rgba(43,24,16,.85),transparent)}
+.banner .overlay p{margin:0;font-size:1.05rem;font-weight:700;color:var(--paper)}
+@media(min-width:640px){.banner .overlay p{font-size:1.25rem}}
+.hud{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;font-size:.875rem;font-weight:700}
+.pill{background:var(--surface);border-radius:999px;padding:.4rem .8rem}
+.pill.blue{background:var(--blue)}
+.toast{margin-top:.75rem;border-radius:16px;background:var(--pink);color:#fff;font-weight:600;padding:.6rem 1rem;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.away{margin-top:.75rem;border-radius:24px;background:#2b3a55;color:#e8f0ff;padding:1rem;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+.away h2{margin:0;font-size:1.25rem}
+.away .row{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.away button{background:#e8f0ff;color:#2b3a55;border:0;border-radius:8px;padding:.35rem .8rem;font-weight:700;min-height:2.25rem}
+.layout{margin-top:1rem;display:grid;gap:1rem}
+@media(min-width:1024px){.layout{grid-template-columns:1fr 320px}}
+.card{background:var(--cream);color:var(--ink);border-radius:24px;padding:1rem;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+.card h2{margin:0;font-size:1.5rem;font-weight:700}
+.sub{font-size:.875rem;color:var(--dim)}
+/* ---- overworld map ---- */
+.mapgrid{display:grid;gap:0}
+.mapgrid button{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:1px solid rgba(43,24,16,.13);padding:0;font-size:clamp(13px,3.4vw,24px);min-height:0}
+.tile-T{background:#3f6128}.tile-w{background:#3d8bc2}.tile-p{background:#e8c98f}.tile-m{background:#a8c686}
+.tile-b{background:#c98a4b}.tile-F{background:#7fc7d9}.tile-M{background:#5b4232}.tile-G{background:#8a6d3b}
+.playerbadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.playerbadge span{display:flex;width:86%;height:86%;align-items:center;justify-content:center;border-radius:999px;border:3px solid #fff;background:var(--pink);font-size:clamp(11px,2.8vw,19px);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.mapfoot{margin-top:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.mapfoot p{max-width:55%;font-size:.75rem;color:var(--dim);margin:0}
+.dpad{display:grid;grid-template-columns:repeat(3,auto);gap:.25rem}
+.dpad button{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:.5rem .8rem}
+.dpad span{display:block}
+/* ---- dark panels (npc/shop/inn/training) ---- */
+.panel-dark{margin-top:.75rem;border-radius:16px;background:var(--ink);color:var(--paper);padding:1rem}
+.panel-dark .ptitle{font-size:1.125rem;font-weight:700;margin:0}
+.panel-dark p.body{font-size:.875rem;line-height:1.55}
+.btn{border:0;border-radius:12px;padding:.55rem 1rem;font-weight:700;min-height:2.5rem}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-cream{background:var(--paper);color:var(--ink)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-dark{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4}
+.shopgrid{display:grid;gap:.5rem;margin-top:.5rem}
+@media(min-width:640px){.shopgrid{grid-template-columns:1fr 1fr}}
+.shopgrid button{text-align:left;border-radius:12px;padding:.75rem 1rem;font-weight:700}
+.shopgrid .small{font-size:.75rem;font-weight:600}
+/* ---- quest board & more ways ---- */
+.quests{background:var(--surface);border-radius:24px;padding:1rem;margin-top:1rem}
+.quests h2{margin:0;font-size:1.25rem}
+.quests ul{list-style:none;margin:.5rem 0 0;padding:0;font-size:.875rem}
+.quests li{display:flex;gap:.5rem;align-items:flex-start;padding:.2rem 0}
+.ways{display:grid;gap:.5rem;margin-top:.5rem}
+@media(min-width:640px){.ways{grid-template-columns:1fr 1fr}.ways .span2{grid-column:span 2}}
+.waybox{border-radius:16px;padding:.75rem}
+.waybox .wtitle{font-weight:700}
+.waybox p{font-size:.75rem;line-height:1.5;color:#5b4232;margin:.25rem 0}
+.waybox button{border:0;border-radius:8px;padding:.4rem .8rem;font-size:.875rem;font-weight:700;min-height:2.25rem;margin:.15rem .15rem 0 0}
+/* ---- party sidebar ---- */
+aside.card{height:fit-content}
+@media(min-width:1024px){aside.card{position:sticky;top:1rem}}
+.hero{border:2px solid var(--gold);background:#fff;border-radius:16px;padding:.75rem;margin-top:.75rem}
+.hero.benched{border-color:var(--line);background:#f3e7d3;opacity:.75}
+.hero .hrow{display:flex;gap:.75rem}
+.hero img{width:4rem;height:5rem;object-fit:cover;border-radius:12px;flex-shrink:0}
+.hero h3{margin:0;line-height:1.15;font-size:1rem}
+.hero .meta{font-size:.75rem;font-weight:600}
+.hero .xp{font-size:.75rem;color:var(--dim)}
+.bar{height:.5rem;border-radius:999px;background:var(--track);overflow:hidden;margin-top:.25rem}
+.bar>div{height:100%;background:var(--green);transition:width .3s}
+.hero .stats{font-size:11px;color:var(--dim)}
+.hero .blurb{font-size:.75rem;line-height:1.5;color:#5b4232;margin-top:.5rem}
+.hero .moves{font-size:.75rem;margin-top:.25rem}
+.hero .toggle{margin-top:.5rem;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:.4rem .8rem;font-size:.875rem;font-weight:700;min-height:2.25rem}
+.hero .toggle:disabled{opacity:.4}
+.resetbox{margin-top:.75rem;border-radius:12px;background:#fbe3e3;padding:.75rem;font-size:.875rem}
+.linkbtn{background:none;border:0;color:var(--dim);font-size:.875rem;font-weight:600;text-decoration:underline;min-height:2.25rem;padding:0}
+/* ---- battle ---- */
+.battlehead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.roundpill{background:var(--ink);color:var(--paper);border-radius:999px;padding:.25rem .8rem;font-size:.75rem;font-weight:700}
+.ribbon{margin-top:.5rem;display:flex;align-items:center;gap:.25rem;overflow-x:auto;border-radius:16px;background:var(--ink);padding:.4rem .5rem}
+.ribbon .next{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--dimlight)}
+.ribbon .chip{display:flex;flex-shrink:0;align-items:center;gap:.25rem;border-radius:999px;padding:.15rem .5rem;font-size:11px;font-weight:700;background:#5b3a22;color:var(--paper);opacity:.8}
+.ribbon .chip.first{background:var(--gold);color:var(--ink);opacity:1}
+.ribbon .chip img{width:1rem;height:1rem;border-radius:999px;object-fit:cover}
+.ribbon .chip .nm{max-width:4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ribbon .chip .sp{opacity:.7}
+.foes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem}
+.foe{position:relative;border:2px solid var(--line);border-radius:16px;padding:.5rem;text-align:center;background:#fff;font-family:inherit}
+.foe.sel{border-color:var(--pink)}
+.foe.dead{background:#e8dcc8;opacity:.6}
+.foe img{width:5rem;height:5rem;border-radius:12px;object-fit:cover;margin:0 auto}
+.foe .big{font-size:2.25rem;display:block}
+.foe .fname{display:block;margin-top:.25rem;font-size:.75rem;font-weight:700;line-height:1.2}
+.foe .weak{display:block;font-size:11px;color:var(--dim)}
+.foe .intent{display:block;margin-top:.25rem;border-radius:8px;padding:.25rem .4rem;font-size:11px;font-weight:600;line-height:1.3;background:#f3e7d3;color:#5b4232}
+.foe .intent.heavy{background:#fbe3e3;color:#8c2b1d}
+.foe:disabled{cursor:default}
+.hpbar{height:.625rem;border-radius:999px;background:var(--track);overflow:hidden;margin-top:.25rem}
+.hpbar>div{height:100%;transition:width .3s}
+.hptext{font-size:11px;font-weight:600;color:var(--dim)}
+.partygrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem}
+@media(min-width:640px){.partygrid{grid-template-columns:repeat(4,1fr)}}
+.fighter{position:relative;border:2px solid var(--line);border-radius:16px;padding:.5rem;background:#fff}
+.fighter.acting{border-color:var(--gold);background:#fff1d6}
+.fighter.dead{opacity:.5}
+.fighter.tonicok{cursor:pointer;box-shadow:0 0 0 2px var(--blue)}
+.fighter img{width:4rem;height:4rem;border-radius:12px;object-fit:cover;margin:0 auto}
+.fighter .fname{margin-top:.25rem;text-align:center;font-size:.75rem;font-weight:700;line-height:1.2}
+.fighter .fmeta{text-align:center;font-size:10px;font-weight:600;color:var(--dim)}
+.fighter .fstat{text-align:center;font-size:11px;color:var(--dim)}
+.energy{height:.5rem;border-radius:999px;background:var(--track);overflow:hidden;margin-top:.25rem}
+.energy>div{height:100%;background:var(--purple);transition:width .3s}
+.energy>div.full{background:var(--pink)}
+.actions{margin-top:1rem}
+.actions .turnline{font-size:1.125rem;font-weight:700;margin:0}
+.actions .turnline span{font-size:.875rem;font-weight:400;color:var(--dim)}
+.actgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}
+@media(min-width:640px){.actgrid{grid-template-columns:repeat(3,1fr)}}
+.actgrid button{border:0;border-radius:12px;padding:.8rem .8rem;font-weight:700;color:#fff;font-size:.95rem}
+.actgrid button:disabled{opacity:.4}
+.a-attack{background:var(--red)}.a-skill{background:var(--purple)}.a-ult{background:var(--pink)}
+.a-guard{background:var(--green)}.a-milk{background:var(--gold);color:var(--ink)!important}.a-tonic{background:var(--blue)}
+.tonicbox{margin-top:.5rem;border-radius:12px;background:#dceef7;padding:.75rem;font-size:.875rem}
+.tonicbox button{background:#fff;border:0;border-radius:8px;padding:.35rem .8rem;font-weight:700;min-height:2.25rem;margin-top:.5rem}
+.skillnote{margin-top:.5rem;font-size:.75rem;color:var(--dim)}
+.blog{margin-top:.75rem;max-height:9rem;overflow-y:auto;border-radius:16px;background:var(--ink);padding:.75rem;font-size:.875rem;color:var(--paper)}
+.blog p{margin:0;padding:.15rem 0}
+.floatlayer{pointer-events:none;position:absolute;left:0;right:0;top:.25rem;z-index:10;display:flex;flex-direction:column;align-items:center}
+.floatlayer span{font-family:"Baloo 2",sans-serif;font-size:1.125rem;font-weight:800;text-shadow:0 1px 0 #fff,0 0 6px #fff}
+.floatlayer .dmg{color:var(--red)}.floatlayer .heal{color:var(--green)}.floatlayer .info{color:var(--blue)}
+/* ---- passive ---- */
+.passivelog{margin-top:.75rem;max-height:16rem;overflow-y:auto;border-radius:16px;background:var(--ink);padding:.75rem;font-size:.875rem;color:var(--paper)}
+.passivelog p{margin:0;padding:.15rem 0}
+.resultbox{margin-top:.75rem;border-radius:16px;padding:1rem}
+.resultbox.win{background:#e2f2e4}.resultbox.lose{background:#fbe3e3}
+.resultbox .rtitle{font-size:1.125rem;font-weight:700;margin:0}
+/* ---- bonus run ---- */
+.bonusstage{position:relative;margin-top:.75rem;width:100%;aspect-ratio:20/9;overflow:hidden;border-radius:16px;background:linear-gradient(to bottom,#8ed1f2,#d8f3dc)}
+.bonusworld{position:absolute;top:0;bottom:0;left:0}
+.btile{position:absolute;display:flex;align-items:center;justify-content:center}
+.bground{background:#7a4a21;border:1px solid #5b3a22}
+.bonuscontrols{margin-top:.75rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem}
+.bonuscontrols .grp{display:flex;gap:.5rem}
+.bonuscontrols button{border:0;border-radius:16px;min-width:3.5rem;min-height:3.5rem;font-size:1.5rem;background:var(--ink);color:var(--paper)}
+.bonuscontrols button.slash{background:var(--red);color:#fff}
+.bonuscontrols button.jump{background:var(--green);color:#fff}
+.donebox{margin-top:.75rem;border-radius:16px;background:#e2f2e4;padding:1rem}
+.loading{display:flex;min-height:100vh;align-items:center;justify-content:center;font-size:1.25rem}
+/* ---- pass 2 animation kit: fast, readable, numbers always land instantly -- */
+@keyframes ck-lunge-r{0%{transform:translateX(0)}40%{transform:translateX(14px) scale(1.06)}100%{transform:translateX(0)}}
+@keyframes ck-lunge-l{0%{transform:translateX(0)}40%{transform:translateX(-14px) scale(1.06)}100%{transform:translateX(0)}}
+@keyframes ck-hit{0%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}100%{transform:translateX(0)}}
+@keyframes ck-crumble{0%{transform:rotate(0) translateY(0);opacity:1}100%{transform:rotate(9deg) translateY(7px);opacity:.45;filter:grayscale(.7)}}
+@keyframes ck-ult{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.13);filter:brightness(1.5) drop-shadow(0 0 10px #ffd166)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes ck-float-up{0%{transform:translateY(2px);opacity:0}15%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes ck-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes ck-telegraph{0%,100%{box-shadow:0 0 0 0 rgba(239,93,122,0)}50%{box-shadow:0 0 0 4px rgba(239,93,122,.55)}}
+@keyframes ck-sparkle{0%,100%{opacity:.35;transform:scale(.85) rotate(0deg)}50%{opacity:1;transform:scale(1.2) rotate(25deg)}}
+@keyframes ck-portal{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+.ck-lunge-r{animation:ck-lunge-r .32s ease-out}
+.ck-lunge-l{animation:ck-lunge-l .32s ease-out}
+.ck-hit{animation:ck-hit .3s ease-out}
+.ck-crumble{animation:ck-crumble .6s ease-out forwards}
+.ck-ult{animation:ck-ult .7s ease-out}
+.ck-float{animation:ck-float-up 1.05s ease-out forwards}
+.ck-bob{animation:ck-bob 1.6s ease-in-out infinite}
+.ck-bob-slow{animation:ck-bob 2.6s ease-in-out infinite}
+.ck-telegraph{animation:ck-telegraph 1s ease-in-out infinite}
+.ck-sparkle{animation:ck-sparkle 1.8s ease-in-out infinite;display:inline-block}
+.ck-portal{animation:ck-portal 5s linear infinite;display:inline-block}
+@media (prefers-reduced-motion: reduce){
+  .ck-lunge-r,.ck-lunge-l,.ck-hit,.ck-ult,.ck-bob,.ck-bob-slow,.ck-telegraph,.ck-sparkle,.ck-portal{animation:none}
+  .ck-float{animation-duration:.4s}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><p class="font-display">Warming the ovens…</p></div></div>
+<script>
+"use strict";
+/* =====================================================================
+   Crumbwell's Campaign — a static, self-contained port of the pass-2
+   game. All original, royalty-free characters and places. Saves live in
+   this browser's localStorage (see README.md).
+   ===================================================================== */
+
+// ---------- game data (ported verbatim from the Space build) ----------
+const HEROES = [
+  { id:"crumbwell", name:"Sir Crumbwell", title:"The Gingerbread Knight", role:"Defender", roleClass:"Guard", line:"FRONT", element:"Jam", color:"#c2452d",
+    baseHp:132, baseAtk:16, baseDef:7, speed:8, skillName:"Jam Shield Bash", skillDesc:"Heavy hit and raises his guard for 2 turns.", skillCooldown:3,
+    ultName:"Crownfall Charge", ultDesc:"A heavy front-line strike that primes the target for a weakness chain. At 150 charge it hits even harder.",
+    blurb:"Square, sturdy, and first through every door. His jam shield has never once cracked — he checks it hourly." },
+  { id:"parfait", name:"Princess Parfait", title:"Heir of the Parfait Court", role:"Healer", roleClass:"Mender", line:"MIDDLE", element:"Berry", color:"#ef5d7a",
+    baseHp:96, baseAtk:13, baseDef:4, speed:10, skillName:"Cherry Mend", skillDesc:"Restores a big scoop of HP to the most hurt ally.", skillCooldown:3,
+    ultName:"Royal Sundae Decree", ultDesc:"Heals the whole party and cleanses every slow and stolen-speed effect. At 150 charge the heal is bigger.",
+    blurb:"Rules the kingdom's dessert course with a spoon scepter and absolutely no patience for burnt toast." },
+  { id:"waffle", name:"Wizard Waffle", title:"Sage of the Syrup Tower", role:"Mage", roleClass:"Caster", line:"REAR", element:"Syrup", color:"#7a4fd0",
+    baseHp:88, baseAtk:19, baseDef:3, speed:9, skillName:"Blueberry Bolt", skillDesc:"One enemy takes a crackling bolt of blueberry magic.", skillCooldown:2,
+    ultName:"Blueberry Tempest", ultDesc:"Area damage across all enemies, extra strong on weakness, and syrup-slows every enemy (−4 speed) for 2 rounds.",
+    blurb:"A hundred years old, give or take a breakfast. His hat is a waffle cone and his opinions are load-bearing." },
+  { id:"miso", name:"Miso", title:"Mochi Scout of the Leaf Cloak", role:"Ranger", roleClass:"Trickster", line:"MIDDLE", element:"Mint", color:"#4d9e63",
+    baseHp:104, baseAtk:15, baseDef:5, speed:13, skillName:"Triple Slingshot", skillDesc:"Three quick pebble shots at random enemies.", skillCooldown:3,
+    ultName:"Triple Volley Finale", ultDesc:"Three heavy shots at the fastest enemy — and steals 3 of its speed for the rest of the battle.",
+    blurb:"Smallest cookie in the kingdom, fastest feet in the forest. Has mapped every shortcut and most of the secrets." },
+];
+const imp = (n) => ({ id:`imp-${n}`, name:`Licorice Imp ${n}`, emoji:"🌀", kind:"imp", element:"Syrup", weakTo:"Mint", hp:46, atk:10, def:2, speed:11, intent:"It twirls its licorice whip, eyeing the fastest cookie." });
+const slime = (n) => ({ id:`slime-${n}`, name:`Sour Gummy Slime ${n}`, emoji:"🟢", kind:"slime", element:"Mint", weakTo:"Jam", hp:58, atk:11, def:3, speed:6, intent:"It bubbles sourly, ready to splash the front line." });
+const worm = (n) => ({ id:`worm-${n}`, name:`Jelly Worm ${n}`, emoji:"🪱", kind:"worm", element:"Berry", weakTo:"Syrup", hp:52, atk:13, def:2, speed:9, intent:"It coils under the sugar grass, ready to spring." });
+const ENCOUNTERS = [
+  { id:"imps", name:"Licorice Imps", place:"Sugar Forest edge", x:1, y:3, marker:"🌀",
+    intro:"Licorice Imps burst out of the sugar grass, whips cracking! They've been stealing sprinkles from the forest path.",
+    enemies:[imp("A"), imp("B")], crumbs:45, xp:30, repeatable:true },
+  { id:"slimes", name:"Sour Gummy Slimes", place:"Jelly Lake shore", x:8, y:4, marker:"🟢",
+    intro:"Sour Gummy Slimes ooze across the dock, dissolving the fishermen's nets into tangy goo.",
+    enemies:[slime("A"), slime("B"), slime("C")], crumbs:70, xp:48, repeatable:true },
+  { id:"worms", name:"Jelly Worms", place:"Sugar grass hollow", x:8, y:5, marker:"🪱",
+    intro:"The sugar grass rustles — Jelly Worms! They've been tunneling under the kingdom and nibbling the path foundations.",
+    enemies:[worm("A"), worm("B")], crumbs:60, xp:44, repeatable:true },
+  { id:"brute", name:"The Burnt Toast Brute", place:"Choco Mine entrance", x:10, y:1, marker:"👹",
+    intro:"A hulking shape blocks the mine: the Burnt Toast Brute, butter still melting on his shoulders. He wants the kingdom's jam — all of it.",
+    enemies:[
+      { id:"brute", name:"Burnt Toast Brute", emoji:"🍞", kind:"brute", element:"Jam", weakTo:"Berry", hp:240, atk:17, def:5, speed:7, intent:"He raises both fists. The ground trembles like a toaster about to pop." },
+      imp("C"),
+    ], crumbs:220, xp:130, repeatable:false },
+];
+const TRAINING_ENCOUNTERS = [
+  { id:"training-dummies", name:"Practice Dummies", place:"Fighters' Training Grounds", x:-1, y:-1, marker:"🎯",
+    intro:"Straw dummies on swivel posts. They don't hit back hard — perfect for testing skills, ultimates, and weakness chains.",
+    enemies:[
+      { id:"dummy-1", name:"Straw Dummy", emoji:"🎯", kind:"dummy", element:"Jam", weakTo:"Berry", hp:90, atk:4, def:1, speed:3, intent:"It sways gently. It believes in you." },
+      { id:"dummy-2", name:"Straw Dummy", emoji:"🎯", kind:"dummy", element:"Mint", weakTo:"Jam", hp:90, atk:4, def:1, speed:3, intent:"It sways gently. It believes in you." },
+    ], crumbs:0, xp:6, repeatable:true, training:true },
+  { id:"training-sparring", name:"Sparring Partners", place:"Fighters' Training Grounds", x:-1, y:-1, marker:"🥊",
+    intro:"Friendly sparring partners with padded mitts. They use real moves — imps, slimes, and a worm — but nobody gets hurt for real.",
+    enemies:[imp("S"), slime("S"), worm("S")], crumbs:0, xp:12, repeatable:true, training:true },
+];
+const MAP = [
+  "TTTTTTTTTTTT",
+  "T,C...B...MT",
+  "T..........T",
+  "T...TF...~~T",
+  "T.S...I..~~T",
+  "T....TT....T",
+  "T,,......G,T",
+  "TTTTTTTTTTTT",
+];
+const MAP_W = 12, MAP_H = 8;
+const BLOCKED = new Set(["T","~","C","B","S","I","F","M","G"]);
+const NPCS = [
+  { id:"baker", name:"Baker Brûlée", emoji:"👩‍🍳", x:6, y:1, gift:"potion",
+    lines:[
+      "Fresh pretzels! Oh — heroes! The Licorice Imps keep raiding my sprinkle sacks on the forest path, west of here.",
+      "Take this Healing Milk on the house. Tap a monster marker to start a battle, and rest at the fountain whenever you're crumby.",
+    ] },
+  { id:"queen", name:"Queen Wafer", emoji:"👸", x:2, y:2,
+    lines:[
+      "The Burnt Toast Brute has sealed the Choco Mine, northeast past the lake. Without cocoa, there is no kingdom.",
+      "Victories earn XP — every 60 XP is a level, and even benched heroes earn half XP from the bench. Clear the troublemakers first, then face the Brute at the mine.",
+    ] },
+  { id:"fisher", name:"Old Man Macaron", emoji:"🎣", x:8, y:3,
+    lines:[
+      "Been fishing Jelly Lake forty years. The Sour Gummy Slimes on the south dock have gone and soured my whole catch.",
+      "Slimes hate Jam attacks, mark my words. And a Guard at the right moment saves more crumbs than any potion.",
+    ] },
+  { id:"innkeep", name:"Innkeep Nougat", emoji:"🛎️", x:7, y:4,
+    lines:[
+      "Welcome to the Nougat Inn! A full rest — every hero back to full HP, plus a Well Rested XP bonus for your next 3 battles — is 20 crumbs, first stay free. Tap the inn to book it.",
+      "The shop west of here sells Healing Milk and Energy Tonics. A tonic charges whichever hero you choose, right in the middle of a battle. Very popular. Very fizzy.",
+    ] },
+];
+const TREASURES = [
+  { id:"chest-meadow", x:1, y:6, crumbs:40, label:"a mossy crumb chest" },
+  { id:"chest-lake", x:10, y:6, crumbs:55, label:"a driftwood crumb chest" },
+  { id:"chest-forest", x:10, y:2, crumbs:35, label:"a hollow-log crumb stash" },
+];
+function levelForXp(xp){ return Math.min(10, 1 + Math.floor(xp / 60)); }
+function heroStats(def, xp){
+  const lv = levelForXp(xp);
+  return { level:lv, maxHp:def.baseHp + (lv - 1) * 14, atk:def.baseAtk + (lv - 1) * 3,
+    def:def.baseDef + Math.floor((lv - 1) * 1.2), speed:def.speed + Math.floor((lv - 1) / 3) };
+}
+function freshSave(){
+  return { crumbs:60, potions:2, tonics:1,
+    heroes:Object.fromEntries(HEROES.map((h) => [h.id, { xp:0, hp:null }])),
+    cleared:{}, talked:[], looted:[], pos:{ x:6, y:3 }, party:HEROES.map((h) => h.id),
+    battlesWon:0, wellRestedBattles:0, innRested:false, awayQuests:0, lastAway:null,
+    passiveResolved:0, bonusRuns:0, drills:0 };
+}
+function normalizeSave(raw){
+  const base = freshSave();
+  return { ...base, ...raw,
+    heroes:{ ...base.heroes, ...(raw.heroes ?? {}) },
+    wellRestedBattles:raw.wellRestedBattles ?? 0, innRested:raw.innRested ?? false,
+    awayQuests:raw.awayQuests ?? 0, lastAway:raw.lastAway ?? null,
+    passiveResolved:raw.passiveResolved ?? 0, bonusRuns:raw.bonusRuns ?? 0, drills:raw.drills ?? 0 };
+}
+const IMAGES = { crumbwell:"assets/hero-knight.webp", parfait:"assets/hero-princess.webp", waffle:"assets/hero-wizard.webp", miso:"assets/hero-scout.webp" };
+const ENEMY_IMAGES = { imp:"assets/enemy-imp.webp", slime:"assets/enemy-slime.webp", worm:"assets/enemy-worm.webp" };
+const BOSS_IMAGE = "assets/enemy-brute.webp";
+const KINGDOM_IMAGE = "assets/overworld-hero.webp";
+
+// ---------- saves: browser localStorage (was server-side in the Space) ----
+const SAVE_KEY = "crumbwells-campaign:save:v1";
+function persist(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: SAVE, updatedAt: Date.now() }));
+  } catch {
+    showToast("Couldn't save just now — your progress is kept on this screen.");
+  }
+}
+function loadStored(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.state) return null;
+    return parsed;
+  } catch { return null; }
+}
+
+// Idle mode: settles away quests from the save's own stored timestamp —
+// the same math the server ran: 8 credited hours max, one sub-quest per
+// 30 minutes, deterministic pick seeded by the save timestamp.
+const AWAY_QUESTS = [
+  "Escorted a jam cart safely to the forest edge",
+  "Chased sprinkle thieves out of the meadow",
+  "Helped Old Man Macaron mend his fishing nets",
+  "Cleared sour slime off the Jelly Lake dock",
+  "Stood night watch at the Wafer Castle gate",
+  "Dug a lost crumb cache out of the sugar grass",
+  "Taught the castle pages how to guard properly",
+  "Patrolled the Choco Mine road for trouble",
+  "Rescued a runaway pretzel cart from the ditch",
+  "Watered the fountain garden and polished the spout",
+  "Ran messages between the bakery and the inn",
+  "Untangled a licorice whip from the castle bell rope",
+];
+const AWAY_CAP_MINUTES = 8 * 60;
+const MINUTES_PER_QUEST = 30;
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function claimAway(stored){
+  const state = stored.state;
+  const awayMs = Date.now() - stored.updatedAt;
+  const awayMinutes = Math.max(0, Math.floor(awayMs / 60000));
+  const credited = Math.min(awayMinutes, AWAY_CAP_MINUTES);
+  const questCount = Math.floor(credited / MINUTES_PER_QUEST);
+  if (questCount <= 0) return null;
+  const rng = mulberry32(Math.floor(stored.updatedAt / 1000) + questCount * 7919);
+  const quests = [];
+  let crumbs = 0, xp = 0, potions = 0, tonics = 0;
+  for (let i = 0; i < questCount; i++) {
+    quests.push(AWAY_QUESTS[Math.floor(rng() * AWAY_QUESTS.length)]);
+    crumbs += 6 + Math.floor(rng() * 9);
+    xp += 4 + Math.floor(rng() * 4);
+    if (rng() < 0.3) potions += 1;
+    if (rng() < 0.12) tonics += 1;
+  }
+  const landedCrumbs = Math.min(10000000, state.crumbs + crumbs) - state.crumbs;
+  const landedPotions = Math.min(999, state.potions + potions) - state.potions;
+  const landedTonics = Math.min(999, state.tonics + tonics) - state.tonics;
+  const report = { quests, crumbs:landedCrumbs, xp, potions:landedPotions, tonics:landedTonics, minutes:credited };
+  state.crumbs += landedCrumbs;
+  state.potions += landedPotions;
+  state.tonics += landedTonics;
+  for (const id of Object.keys(state.heroes)) {
+    state.heroes[id] = { xp: Math.min(1000000, state.heroes[id].xp + xp), hp: state.heroes[id].hp };
+  }
+  state.awayQuests += questCount;
+  state.lastAway = report;
+  return report;
+}
+
+// ---------- app state -------------------------------------------------------
+let SAVE = null;
+let PANEL = null;            // {kind:"npc",npc,line} | {kind:"shop"|"inn"|"training"} | {kind:"building",name,text}
+let BATTLE = null;           // active battle object (see startBattle)
+let PASSIVE = null;          // active passive-battle object
+let BONUS = null;            // active bonus-run object
+let TOAST = "";
+let CONFIRM_RESET = false;
+let MOVING = false;
+let moveTimer = null;
+let toastTimer = null;
+
+const $app = () => document.getElementById("app");
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showToast(msg){
+  TOAST = msg;
+  render();
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { TOAST = ""; render(); }, 3400);
+}
+function update(fn){
+  if (!SAVE) return;
+  SAVE = fn(SAVE);
+  persist();
+  render();
+}
+
+// ---------- overworld helpers ----------------------------------------------
+function tileAt(x, y){ return (MAP[y] ?? "")[x] ?? "T"; }
+function encounterAt(x, y, s){ return ENCOUNTERS.find((e) => e.x === x && e.y === y && (e.repeatable || !(s.cleared[e.id] ?? 0))); }
+function npcAt(x, y){ return NPCS.find((n) => n.x === x && n.y === y); }
+function walkable(x, y, s){
+  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return false;
+  if (encounterAt(x, y, s)) return true;
+  if (npcAt(x, y)) return false;
+  return !BLOCKED.has(tileAt(x, y));
+}
+function resolveFreeTile(from, s){
+  const key = (x, y) => `${x},${y}`;
+  const seen = new Set([key(from.x, from.y)]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (seen.has(key(nx, ny)) || !walkable(nx, ny, s)) continue;
+      seen.add(key(nx, ny));
+      if (!encounterAt(nx, ny, s) && !npcAt(nx, ny)) return { x:nx, y:ny };
+      queue.push({ x:nx, y:ny });
+    }
+  }
+  return from;
+}
+function findPath(from, to, s){
+  const key = (x, y) => `${x},${y}`;
+  const prev = new Map();
+  const seen = new Set([key(from.x, from.y)]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift();
+    if (cur.x === to.x && cur.y === to.y) {
+      const path = [];
+      let k = key(to.x, to.y);
+      while (k !== key(from.x, from.y)) {
+        const [x, y] = k.split(",").map(Number);
+        path.unshift({ x, y });
+        k = prev.get(k);
+      }
+      return path;
+    }
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (!walkable(nx, ny, s) || seen.has(key(nx, ny))) continue;
+      seen.add(key(nx, ny));
+      prev.set(key(nx, ny), key(cur.x, cur.y));
+      queue.push({ x:nx, y:ny });
+    }
+  }
+  return null;
+}
+const TILE_CLASS = { T:"tile-T", "~":"tile-w", ".":"tile-p", ",":"tile-m", C:"tile-b", B:"tile-b", S:"tile-b", I:"tile-b", F:"tile-F", M:"tile-M", G:"tile-G" };
+const TILE_EMOJI = { T:"🌲", "~":"🌊", C:"🏰", B:"🥨", S:"🏪", I:"🏨", F:"⛲", M:"⛏️", G:"🥊" };
+const BUILDING_NAME = { C:"Wafer Castle", B:"Brûlée Bakery", S:"Crumb & Coin Shop", I:"Nougat Inn", F:"Fountain of Milk", M:"Choco Mine", G:"Fighters' Training Grounds" };
+function partyDefs(){ return SAVE ? HEROES.filter((h) => SAVE.party.includes(h.id)) : []; }
+
+// ---------- movement ---------------------------------------------------------
+function stepInto(pos, s){
+  const enc = encounterAt(pos.x, pos.y, s);
+  if (enc) { startBattle(enc, false); return; }
+  const treasure = TREASURES.find((t) => t.x === pos.x && t.y === pos.y && !s.looted.includes(t.id));
+  if (treasure) {
+    update((prev) => ({ ...prev, crumbs: prev.crumbs + treasure.crumbs, looted: [...prev.looted, treasure.id] }));
+    showToast(`You found ${treasure.label}: +${treasure.crumbs} crumbs!`);
+  }
+}
+function moveTo(target){
+  if (!SAVE || BATTLE || PASSIVE || BONUS || MOVING) return;
+  const npc = npcAt(target.x, target.y);
+  const tile = tileAt(target.x, target.y);
+  const adjacent = Math.abs(SAVE.pos.x - target.x) + Math.abs(SAVE.pos.y - target.y) === 1;
+  const walkNextTo = () => {
+    const spots = [[1,0],[-1,0],[0,1],[0,-1]].map(([dx, dy]) => ({ x: target.x + dx, y: target.y + dy })).filter((p) => walkable(p.x, p.y, SAVE));
+    if (spots[0]) moveTo(spots[0]);
+  };
+  if (npc) {
+    if (adjacent) { PANEL = { kind:"npc", npc, line:0 }; render(); return; }
+    walkNextTo();
+    return;
+  }
+  if (BLOCKED.has(tile)) {
+    const enc = encounterAt(target.x, target.y, SAVE);
+    if (enc) {
+      if (adjacent) { startBattle(enc, false); return; }
+      walkNextTo();
+      return;
+    }
+    if (adjacent) {
+      if (tile === "F") {
+        update((prev) => ({ ...prev, heroes: Object.fromEntries(Object.entries(prev.heroes).map(([id, h]) => [id, { ...h, hp:null }])) }));
+        showToast("The party drinks deep from the Fountain of Milk — fully healed!");
+      } else if (tile === "S") { PANEL = { kind:"shop" }; render(); }
+      else if (tile === "I") { PANEL = { kind:"inn" }; render(); }
+      else if (tile === "G") { PANEL = { kind:"training" }; render(); }
+      else if (tile === "B") { PANEL = { kind:"building", name:"Brûlée Bakery", text:"Warm pretzel steam curls from the chimney. Baker Brûlée is outside by the ovens — tap her to talk." }; render(); }
+      else if (tile === "C") { PANEL = { kind:"building", name:"Wafer Castle", text:"The Wafer Castle's icing towers gleam. Queen Wafer holds court on the path below — tap her to talk." }; render(); }
+      else if (tile === "M") { showToast("The Choco Mine entrance. Something huge is snoring inside…"); }
+      return;
+    }
+    walkNextTo();
+    return;
+  }
+  const path = findPath(SAVE.pos, target, SAVE);
+  if (!path || path.length === 0) return;
+  MOVING = true;
+  render();
+  let i = 0;
+  moveTimer = setInterval(() => {
+    const step = path[i];
+    if (!step) { clearInterval(moveTimer); MOVING = false; render(); return; }
+    i += 1;
+    SAVE = { ...SAVE, pos: step };
+    persist();
+    render();
+    stepInto(step, SAVE);
+    if (encounterAt(step.x, step.y, SAVE) || BATTLE) {
+      clearInterval(moveTimer);
+      MOVING = false;
+      render();
+    }
+  }, 170);
+}
+window.addEventListener("keydown", (e) => {
+  if (BONUS) return; // the bonus run has its own key handling
+  if (!SAVE || BATTLE || PASSIVE) return;
+  const dirs = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
+  const d = dirs[e.key];
+  if (d) { e.preventDefault(); moveTo({ x: SAVE.pos.x + d[0], y: SAVE.pos.y + d[1] }); }
+});
+
+// ---------- shared battle-outcome handling -----------------------------------
+function applyBattleOutcome(enc, result){
+  if (result.victory) {
+    const restedBefore = SAVE.wellRestedBattles > 0;
+    update((prev) => {
+      const rested = prev.wellRestedBattles > 0;
+      const xpGain = Math.round(enc.xp * (rested ? 1.5 : 1));
+      const heroes = { ...prev.heroes };
+      for (const def of HEROES) {
+        const h = heroes[def.id] ?? { xp:0, hp:null };
+        if (prev.party.includes(def.id)) {
+          heroes[def.id] = { xp: h.xp + xpGain, hp: result.heroHp[def.id] ?? h.hp };
+        } else {
+          heroes[def.id] = { xp: h.xp + Math.floor(xpGain / 2), hp: h.hp };
+        }
+      }
+      return { ...prev, heroes,
+        crumbs: prev.crumbs + enc.crumbs,
+        potions: Math.max(0, prev.potions - result.potionsUsed),
+        tonics: Math.max(0, prev.tonics - result.tonicsUsed),
+        cleared: { ...prev.cleared, [enc.id]: (prev.cleared[enc.id] ?? 0) + 1 },
+        battlesWon: prev.battlesWon + 1,
+        wellRestedBattles: Math.max(0, prev.wellRestedBattles - 1) };
+    });
+    const xpBanked = Math.round(enc.xp * (restedBefore ? 1.5 : 1));
+    showToast(enc.id === "brute"
+      ? "👑 The Burnt Toast Brute is defeated! The Choco Mine is open and the kingdom is saved!"
+      : `Victory! +${enc.crumbs} crumbs, +${xpBanked} XP for the party (benched heroes earn half of that).`);
+  } else {
+    update((prev) => {
+      const heroes = { ...prev.heroes };
+      for (const id of prev.party) {
+        const def = HEROES.find((h) => h.id === id);
+        const st = heroStats(def, heroes[id]?.xp ?? 0);
+        heroes[id] = { xp: heroes[id]?.xp ?? 0, hp: Math.max(1, Math.round(st.maxHp / 2)) };
+      }
+      return { ...prev, heroes,
+        potions: Math.max(0, prev.potions - result.potionsUsed),
+        tonics: Math.max(0, prev.tonics - result.tonicsUsed),
+        wellRestedBattles: Math.max(0, prev.wellRestedBattles - 1),
+        pos: { x:6, y:3 } };
+    });
+    showToast("The party was carried back to the Fountain of Milk, patched up to half health. No crumbs lost.");
+  }
+}
+function handleBattleFinish(result){
+  if (!BATTLE) return;
+  const enc = BATTLE.encounter;
+  BATTLE = null;
+  if (enc.training) {
+    if (result.victory) {
+      update((prev) => {
+        const heroes = { ...prev.heroes };
+        for (const id of prev.party) {
+          const h = heroes[id] ?? { xp:0, hp:null };
+          heroes[id] = { xp: h.xp + enc.xp, hp: h.hp };
+        }
+        return { ...prev, heroes };
+      });
+      showToast(`Practice won! +${enc.xp} training XP for the party. Nobody's HP changed — that's the point of the grounds.`);
+    } else {
+      showToast("The sparring partners call it a day. No HP lost — practice is practice.");
+    }
+    render();
+    return;
+  }
+  applyBattleOutcome(enc, result);
+  render();
+}
+function handleFlee(heroHp, potionsUsed, tonicsUsed){
+  if (!BATTLE) return;
+  const wasTraining = !!BATTLE.encounter.training;
+  BATTLE = null;
+  if (wasTraining) {
+    showToast("Practice ended — everyone's HP is exactly as it was.");
+    render();
+    return;
+  }
+  update((prev) => {
+    const heroes = { ...prev.heroes };
+    for (const id of prev.party) {
+      if (heroHp[id] !== undefined) heroes[id] = { xp: heroes[id]?.xp ?? 0, hp: heroHp[id] };
+    }
+    const pos = resolveFreeTile(prev.pos, prev);
+    return { ...prev, heroes, pos,
+      potions: Math.max(0, prev.potions - potionsUsed),
+      tonics: Math.max(0, prev.tonics - tonicsUsed) };
+  });
+  showToast("You retreat to safety.");
+  render();
+}
+function handlePassiveConfirm(result){
+  if (!PASSIVE) return;
+  const enc = PASSIVE.encounter;
+  PASSIVE = null;
+  update((prev) => ({ ...prev, passiveResolved: prev.passiveResolved + 1 }));
+  applyBattleOutcome(enc, { ...result, potionsUsed:0, tonicsUsed:0 });
+  render();
+}
+const DRILL_LINES = [
+  "The party practices Perfect Guards against a swinging padded arm. Timing: impeccable.",
+  "Footwork drills around the jam jars — nobody spills a drop.",
+  "Miso runs the ribbon drill: fastest first, always. The others nearly keep up.",
+  "Sir Crumbwell rehearses Crownfall Charge on a dummy. The dummy files a complaint.",
+  "Princess Parfait drills cleanse timings; Wizard Waffle drills not standing in the syrup.",
+];
+function doInnRest(){
+  if (!SAVE) return;
+  const cost = SAVE.innRested ? 20 : 0;
+  if (SAVE.crumbs < cost) {
+    showToast(`A rest at the Nougat Inn costs ${cost} crumbs — the party has ${SAVE.crumbs}. The Fountain of Milk still heals for free.`);
+    return;
+  }
+  update((prev) => ({ ...prev,
+    crumbs: prev.crumbs - cost, innRested: true, wellRestedBattles: 3,
+    heroes: Object.fromEntries(Object.entries(prev.heroes).map(([id, h]) => [id, { ...h, hp:null }])) }));
+  PANEL = null;
+  showToast(cost === 0
+    ? "First stay free! The party rests at the Nougat Inn — full HP, and Well Rested: +50% XP for the next 3 battles."
+    : "The party rests at the Nougat Inn — full HP, and Well Rested: +50% XP for the next 3 battles.");
+  render();
+}
+function advanceNpc(){
+  if (!PANEL || PANEL.kind !== "npc") return;
+  const { npc, line } = PANEL;
+  if (line + 1 < npc.lines.length) { PANEL = { kind:"npc", npc, line: line + 1 }; render(); return; }
+  if (SAVE && !SAVE.talked.includes(npc.id)) {
+    update((prev) => ({ ...prev,
+      talked: [...prev.talked, npc.id],
+      potions: prev.potions + (npc.gift === "potion" ? 1 : 0) }));
+    if (npc.gift === "potion") showToast(`${npc.name} gave you a Healing Milk!`);
+  }
+  PANEL = null;
+  render();
+}
+
+// ---------- rendering ----------------------------------------------------------
+function hpBarHTML(hp, max, label){
+  const pct = Math.max(0, Math.round((hp / max) * 100));
+  const color = pct > 50 ? "#4d9e63" : pct > 25 ? "#d98e4a" : "#c2452d";
+  return `<div class="hpbar" role="img" aria-label="${esc(label ?? `HP ${hp} of ${max}`)}"><div style="width:${pct}%;background:${color}"></div></div><span class="hptext">${hp}/${max} HP</span>`;
+}
+function render(){
+  const app = $app();
+  if (!SAVE) { app.innerHTML = `<div class="loading"><p class="font-display">Warming the ovens…</p></div>`; return; }
+  const s = SAVE;
+  const bossDefeated = (s.cleared["brute"] ?? 0) > 0;
+  let html = `<main class="wrap">
+    <h1 class="gametitle font-display">🍪 Crumbwell's Campaign<small>A tiny turn-based cookie RPG — clear the troublemakers, then face the Burnt Toast Brute.</small></h1>
+    <div class="banner">
+      <img src="${KINGDOM_IMAGE}" alt="Crumbwell's Campaign: a gingerbread castle village with a bakery, jelly lake, and chocolate mine" />
+      <div class="overlay"><p class="font-display">${bossDefeated ? "The kingdom is saved — the mine hums again. 👑" : "The Burnt Toast Brute has sealed the Choco Mine. The kingdom needs its heroes."}</p></div>
+    </div>
+    <div class="hud" aria-label="Kingdom resources">
+      <span class="pill">🍪 ${s.crumbs} crumbs</span>
+      <span class="pill">🥛 ${s.potions} milk</span>
+      <span class="pill">⚡ ${s.tonics} tonics</span>
+      <span class="pill">🏆 ${s.battlesWon} victories</span>
+      <span class="pill">${bossDefeated ? "👑 Kingdom saved" : "🎯 Boss: Choco Mine"}</span>
+      ${s.wellRestedBattles > 0 ? `<span class="pill blue">😴 Well Rested: +50% XP × ${s.wellRestedBattles} battles</span>` : ""}
+      ${s.awayQuests > 0 ? `<span class="pill">🌙 ${s.awayQuests} away quests done</span>` : ""}
+    </div>`;
+  if (TOAST) html += `<p role="status" class="toast">${esc(TOAST)}</p>`;
+  if (s.lastAway) {
+    const a = s.lastAway;
+    const mins = a.minutes >= 60 ? `${Math.floor(a.minutes / 60)}h ${a.minutes % 60}m` : `${a.minutes}m`;
+    html += `<section aria-label="Welcome back report" class="away">
+      <div class="row">
+        <h2 class="font-display">🌙 Welcome back! While you were away (${mins} counted)…</h2>
+        <button type="button" data-act="away-dismiss" aria-label="Dismiss welcome back report">Got it</button>
+      </div>
+      <p style="margin:.25rem 0 0;font-size:.875rem">Your party kept busy with ${a.quests.length} sub-quests and brought home <strong>+${a.crumbs} crumbs</strong>, <strong>+${a.xp} XP for every hero</strong>${a.potions > 0 ? `, <strong>+${a.potions} Healing Milk</strong>` : ""}${a.tonics > 0 ? `, <strong>+${a.tonics} Energy Tonics</strong>` : ""}:</p>
+      <ul style="margin:.5rem 0 0;padding-left:1.2rem;font-size:.875rem">${a.quests.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+      <p style="margin:.5rem 0 0;font-size:.75rem;opacity:.8">Away gains are counted from the time between visits, capped at 8 hours — being gone longer never punishes and never breaks anything.</p>
+    </section>`;
+  }
+  html += `<div class="layout"><div>`;
+  if (BATTLE) html += battleHTML();
+  else if (PASSIVE) html += passiveHTML();
+  else if (BONUS) html += bonusHTML();
+  else html += mapHTML();
+  html += questBoardHTML();
+  html += moreWaysHTML();
+  html += `</div>`;
+  html += partyHTML();
+  html += `</div></main>`;
+  app.innerHTML = html;
+  afterRender();
+}
+function afterRender(){
+  if (BATTLE) battleAfterRender();
+  if (PASSIVE) passiveAfterRender();
+  if (BONUS) bonusAfterRender();
+}
+function mapHTML(){
+  const s = SAVE;
+  let cells = "";
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const ch = tileAt(x, y);
+      const enc = encounterAt(x, y, s);
+      const npc = npcAt(x, y);
+      const treasure = TREASURES.find((t) => t.x === x && t.y === y && !s.looted.includes(t.id));
+      const isPlayer = s.pos.x === x && s.pos.y === y;
+      const clearedRepeat = enc && (s.cleared[enc.id] ?? 0) > 0;
+      const label = isPlayer ? "Your party is here"
+        : enc ? `${enc.name} at ${enc.place}${clearedRepeat ? " (defeated before — tap to fight again)" : ""}`
+        : npc ? `${npc.name} — tap to talk`
+        : treasure ? "Something glints here"
+        : BUILDING_NAME[ch] ?? (ch === "T" ? "Sugar forest" : ch === "~" ? "Jelly Lake" : "Path");
+      const glyph = enc ? enc.marker : npc ? npc.emoji : treasure ? "✨" : (TILE_EMOJI[ch] ?? "");
+      const glyphCls = npc ? "ck-bob-slow" : ch === "F" ? "ck-sparkle" : "";
+      cells += `<button type="button" role="gridcell" data-act="tile" data-x="${x}" data-y="${y}" aria-label="${esc(label)}" class="${TILE_CLASS[ch] ?? "tile-p"}">
+        <span aria-hidden="true" class="${glyphCls}" style="display:inline-block">${glyph}</span>
+        ${isPlayer ? `<span class="playerbadge"><span class="${MOVING ? "" : "ck-bob"}" aria-hidden="true">🧑‍🤝‍🧑</span></span>` : ""}
+      </button>`;
+    }
+  }
+  let html = `<section aria-label="Kingdom overworld map" class="card" style="padding:.75rem">
+    <div class="mapgrid" style="grid-template-columns:repeat(${MAP_W},minmax(0,1fr))" role="grid" aria-label="Village tiles. Tap a tile to walk there.">${cells}</div>
+    <div class="mapfoot">
+      <p>Tap any tile to walk there, tap a building, villager, or monster when you're next to it — or use the pad / arrow keys.</p>
+      <div class="dpad" aria-label="Move party">
+        <span></span><button type="button" aria-label="Move up" data-act="dpad" data-dx="0" data-dy="-1">▲</button><span></span>
+        <button type="button" aria-label="Move left" data-act="dpad" data-dx="-1" data-dy="0">◀</button>
+        <button type="button" aria-label="Move down" data-act="dpad" data-dx="0" data-dy="1">▼</button>
+        <button type="button" aria-label="Move right" data-act="dpad" data-dx="1" data-dy="0">▶</button>
+      </div>
+    </div>`;
+  html += panelHTML();
+  html += `</section>`;
+  return html;
+}
+function panelHTML(){
+  const s = SAVE;
+  if (!PANEL) return "";
+  if (PANEL.kind === "npc") {
+    const { npc, line } = PANEL;
+    return `<div class="panel-dark" role="dialog" aria-label="Talking to ${esc(npc.name)}">
+      <p class="ptitle font-display">${npc.emoji} ${esc(npc.name)}</p>
+      <p class="body">${esc(npc.lines[line])}</p>
+      <button type="button" class="btn btn-gold" data-act="npc-next">${line + 1 < npc.lines.length ? "Next ▶" : "Done"}</button>
+    </div>`;
+  }
+  if (PANEL.kind === "shop") {
+    return `<div class="panel-dark" role="dialog" aria-label="Crumb and Coin Shop">
+      <p class="ptitle font-display">🏪 Crumb &amp; Coin Shop</p>
+      <div class="shopgrid">
+        <button type="button" ${s.crumbs < 30 ? "disabled" : ""} data-act="buy" data-item="potion" class="btn-gold" style="border:0">
+          🥛 Healing Milk — 30 crumbs<br /><span class="small">Restores 40% HP to the most hurt hero in battle. You have ${s.potions}.</span>
+        </button>
+        <button type="button" ${s.crumbs < 50 ? "disabled" : ""} data-act="buy" data-item="tonic" class="btn-blue" style="border:0">
+          ⚡ Energy Tonic — 50 crumbs<br /><span class="small">Charges one hero's ultimate in battle — you pick which hero, and it doesn't use up their turn. You have ${s.tonics}.</span>
+        </button>
+      </div>
+      <button type="button" class="btn btn-cream" data-act="panel-close" style="margin-top:.75rem">Leave shop</button>
+    </div>`;
+  }
+  if (PANEL.kind === "inn") {
+    const cost = s.innRested ? 20 : 0;
+    return `<div class="panel-dark" role="dialog" aria-label="Nougat Inn">
+      <p class="ptitle font-display">🏨 Nougat Inn</p>
+      <p class="body">A real rest: every hero back to full HP, plus <strong>Well Rested</strong> — +50% XP from your next 3 battles.
+      ${s.innRested ? " A stay costs 20 crumbs." : " Your first stay is free!"} The Fountain of Milk still heals HP for free — the inn adds the XP bonus on top.
+      ${s.wellRestedBattles > 0 ? ` You're currently Well Rested for ${s.wellRestedBattles} more battle${s.wellRestedBattles === 1 ? "" : "s"} — resting again refills it to 3.` : ""}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem">
+        <button type="button" class="btn btn-gold" ${s.crumbs < cost ? "disabled" : ""} data-act="inn-rest">🛏️ Rest now${s.innRested ? " — 20 crumbs" : " — first stay free"}</button>
+        <button type="button" class="btn btn-cream" data-act="panel-close">Not tonight</button>
+      </div>
+    </div>`;
+  }
+  if (PANEL.kind === "training") {
+    return `<div class="panel-dark" role="dialog" aria-label="Fighters' Training Grounds">
+      <p class="ptitle font-display">🥊 Fighters' Training Grounds</p>
+      <p class="body">Practice with no stakes: heroes start every bout at full HP with a full ultimate meter, and their real HP never changes. Perfect for testing skills, ultimates, Perfect Guards, and weakness chains.</p>
+      <div class="shopgrid">
+        ${TRAINING_ENCOUNTERS.map((enc) => `<button type="button" data-act="training-start" data-id="${enc.id}" class="btn-gold" style="border:0">
+          ${enc.marker} ${esc(enc.name)}<br /><span class="small">${enc.id === "training-dummies" ? "Gentle dummies for testing moves." : "Real movesets, padded mitts."} +${enc.xp} training XP on a win.</span>
+        </button>`).join("")}
+        <button type="button" data-act="drill" class="btn-blue" style="border:0">
+          🏃 Stat drill<br /><span class="small">A safe round of footwork, guard timing, and ribbon drills. Drills done: ${s.drills}.</span>
+        </button>
+      </div>
+      <button type="button" class="btn btn-cream" data-act="panel-close" style="margin-top:.75rem">Done training</button>
+    </div>`;
+  }
+  if (PANEL.kind === "building") {
+    return `<div class="panel-dark" role="dialog" aria-label="${esc(PANEL.name)}">
+      <p class="ptitle font-display">${esc(PANEL.name)}</p>
+      <p class="body">${esc(PANEL.text)}</p>
+      <button type="button" class="btn btn-gold" data-act="panel-close">Done</button>
+    </div>`;
+  }
+  return "";
+}
+function questBoardHTML(){
+  const s = SAVE;
+  const items = ENCOUNTERS.map((e) => {
+    const wins = s.cleared[e.id] ?? 0;
+    return `<li><span aria-hidden="true">${wins > 0 ? "✅" : e.marker}</span><span><strong>${esc(e.name)}</strong> — ${esc(e.place)}. ${wins > 0 ? (e.repeatable ? `Cleared ${wins}× — they keep coming back.` : "Cleared for good!") : `Reward: ${e.crumbs} crumbs, ${e.xp} XP.`}</span></li>`;
+  }).join("");
+  return `<section aria-label="Quests" class="quests">
+    <h2 class="font-display">Royal Quest Board</h2>
+    <ul>${items}
+      <li><span aria-hidden="true">💬</span><span>Talk to every villager — Baker Brûlée has a gift for heroes who listen.</span></li>
+      <li><span aria-hidden="true">✨</span><span>Three crumb caches glint around the kingdom. Walk onto a sparkle to claim it.</span></li>
+    </ul>
+  </section>`;
+}
+function moreWaysHTML(){
+  const s = SAVE;
+  const passiveBtns = ENCOUNTERS.filter((e) => e.repeatable || !(s.cleared[e.id] ?? 0))
+    .map((e) => `<button type="button" data-act="passive-start" data-id="${e.id}" style="background:var(--blue);color:#fff">${e.marker} ${esc(e.name)}</button>`).join("");
+  return `<section aria-label="More ways to play" class="card" style="margin-top:1rem">
+    <h2 class="font-display" style="font-size:1.25rem">More Ways to Play</h2>
+    <div class="ways">
+      <div class="waybox" style="background:#dceef7">
+        <p class="wtitle font-display">🎲 Buttons-Passive Battles</p>
+        <p>Hands off: the battle resolves itself on real d20 dice rolls, and you only confirm the result. Nothing banks until you confirm. Resolved so far: ${s.passiveResolved}.</p>
+        <div>${passiveBtns}</div>
+      </div>
+      <div class="waybox" style="background:#fdf3d8">
+        <p class="wtitle font-display">🍌 Banana Bounce Bonus Run</p>
+        <p>A side-scrolling bonus stage: run, jump, slash sour sprouts, gather bananas and coins, and figure out the portal sequence that opens the exit. Loot banks into crumbs. Runs finished: ${s.bonusRuns}.</p>
+        <button type="button" data-act="bonus-start" style="background:var(--gold);color:var(--ink)">▶ Start the bonus run</button>
+      </div>
+      <div class="waybox span2" style="background:#e2f2e4">
+        <p class="wtitle font-display">🌙 Idle Away Quests</p>
+        <p>Close the game and the party keeps questing — when you come back, a welcome-back report shows what they did and earned. Counted from real time away, capped at 8 hours, and being gone longer never costs anything. Away quests completed so far: ${s.awayQuests}.</p>
+      </div>
+    </div>
+  </section>`;
+}
+function partyHTML(){
+  const s = SAVE;
+  const cards = HEROES.map((def) => {
+    const prog = s.heroes[def.id] ?? { xp:0, hp:null };
+    const st = heroStats(def, prog.xp);
+    const hp = prog.hp ?? st.maxHp;
+    const inParty = s.party.includes(def.id);
+    const disabled = inParty ? s.party.length <= 2 : s.party.length >= 4;
+    return `<article class="hero ${inParty ? "" : "benched"}">
+      <div class="hrow">
+        <img src="${IMAGES[def.id]}" alt="${esc(def.name)}, ${esc(def.title)}" />
+        <div style="min-width:0">
+          <h3 class="font-display">${esc(def.name)}</h3>
+          <p class="meta" style="color:${def.color};margin:.1rem 0">${esc(def.title)} · ${esc(def.role)} · ${esc(def.element)}</p>
+          <p class="xp" style="margin:.1rem 0">Lv ${st.level} · ${prog.xp} XP</p>
+          <div class="bar" role="img" aria-label="${esc(def.name)} HP ${hp} of ${st.maxHp}"><div style="width:${Math.round((hp / st.maxHp) * 100)}%"></div></div>
+          <p class="stats">${hp}/${st.maxHp} HP · ATK ${st.atk} · DEF ${st.def} · SPD ${st.speed}</p>
+        </div>
+      </div>
+      <p class="blurb">${esc(def.blurb)}</p>
+      <p class="moves"><strong>✨ ${esc(def.skillName)}:</strong> ${esc(def.skillDesc)} <strong>🌟 ${esc(def.ultName)}:</strong> ${esc(def.ultDesc)}</p>
+      <button type="button" class="toggle" data-act="hero-toggle" data-id="${def.id}" ${disabled ? "disabled" : ""} aria-label="${inParty ? `Bench ${esc(def.name)}` : `Add ${esc(def.name)} to party`}">${inParty ? "In party — tap to bench" : "Benched — tap to add"}</button>
+    </article>`;
+  }).join("");
+  let reset = "";
+  if (CONFIRM_RESET) {
+    reset = `<div class="resetbox">
+      <p style="margin:0;font-weight:600">Start a brand-new kingdom? This erases levels, crumbs, and victories.</p>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem">
+        <button type="button" class="btn btn-red" data-act="reset-yes" style="min-height:2.25rem">Yes, start over</button>
+        <button type="button" class="btn" data-act="reset-no" style="background:#fff;min-height:2.25rem">Keep playing</button>
+      </div>
+    </div>`;
+  } else {
+    reset = `<button type="button" class="linkbtn" data-act="reset-ask" style="margin-top:.75rem">Start a new kingdom</button>`;
+  }
+  return `<aside aria-label="Your party" class="card">
+    <h2 class="font-display" style="font-size:1.25rem">Your Party</h2>
+    <p style="font-size:.75rem;color:var(--dim);margin:.25rem 0 0">Pick 2–4 heroes for battle. Progress saves itself as you play.</p>
+    ${cards}
+    <p style="margin-top:.75rem;font-size:.75rem;color:var(--dim)">Levels 1→10 take victories: every 60 XP is a level, raising HP, attack, and defense — plus a little speed every few levels, which moves heroes up the turn ribbon. Benched heroes still learn at half XP. Lines matter: enemies aim at the FRONT line first, so Guards stand front, Menders and Tricksters mid, Casters rear.</p>
+    ${reset}
+  </aside>`;
+}
+
+// ---------- click dispatch -------------------------------------------------------
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  switch (act) {
+    case "tile": moveTo({ x: Number(el.dataset.x), y: Number(el.dataset.y) }); break;
+    case "dpad": if (SAVE) moveTo({ x: SAVE.pos.x + Number(el.dataset.dx), y: SAVE.pos.y + Number(el.dataset.dy) }); break;
+    case "away-dismiss": update((p) => ({ ...p, lastAway: null })); break;
+    case "npc-next": advanceNpc(); break;
+    case "panel-close": PANEL = null; render(); break;
+    case "buy":
+      if (el.dataset.item === "potion") update((p) => ({ ...p, crumbs: p.crumbs - 30, potions: p.potions + 1 }));
+      else update((p) => ({ ...p, crumbs: p.crumbs - 50, tonics: p.tonics + 1 }));
+      break;
+    case "inn-rest": doInnRest(); break;
+    case "training-start": {
+      const enc = TRAINING_ENCOUNTERS.find((e) => e.id === el.dataset.id);
+      PANEL = null;
+      if (enc) startBattle(enc, true);
+      break;
+    }
+    case "drill":
+      update((prev) => ({ ...prev, drills: prev.drills + 1 }));
+      showToast(DRILL_LINES[Math.floor(Math.random() * DRILL_LINES.length)]);
+      break;
+    case "hero-toggle": {
+      const id = el.dataset.id;
+      const inParty = SAVE.party.includes(id);
+      update((p) => ({ ...p, party: inParty ? p.party.filter((x) => x !== id) : [...p.party, id] }));
+      break;
+    }
+    case "reset-ask": CONFIRM_RESET = true; render(); break;
+    case "reset-no": CONFIRM_RESET = false; render(); break;
+    case "reset-yes": {
+      // A fresh kingdom: the stored save is replaced (the Space deleted its
+      // row; here the localStorage entry is overwritten with a fresh save).
+      try { localStorage.removeItem(SAVE_KEY); } catch {}
+      SAVE = freshSave();
+      CONFIRM_RESET = false;
+      PANEL = null;
+      persist();
+      showToast("A fresh kingdom rises!");
+      render();
+      break;
+    }
+    case "passive-start": {
+      const enc = ENCOUNTERS.find((e) => e.id === el.dataset.id);
+      if (enc) startPassive(enc);
+      break;
+    }
+    case "bonus-start": startBonus(); break;
+    default:
+      if (typeof battleAction === "function") battleAction(act, el);
+      if (typeof passiveAction === "function") passiveAction(act, el);
+      if (typeof bonusAction === "function") bonusAction(act, el);
+      break;
+  }
+});
+
+// =====================================================================
+// BATTLE — ported from the Space's Battle component.
+// One timeline by real speed; every enemy telegraph is the true next
+// move; weakness primes and chains; Perfect Guard negates a telegraphed
+// heavy on a guarding hero and earns a counter-hit.
+// =====================================================================
+const LINE_ORDER = { FRONT:0, MIDDLE:1, REAR:2 };
+const ENERGY_CAP = 150;
+const rand = (min, max) => min + Math.random() * (max - min);
+function effSpeed(f){ return Math.max(1, f.speed + f.speedMod - (f.slowRounds > 0 ? 4 : 0)); }
+function frontTarget(heroes){
+  const alive = heroes.filter((h) => h.alive);
+  if (!alive.length) return undefined;
+  const minLine = Math.min(...alive.map((h) => h.line));
+  const front = alive.filter((h) => h.line === minLine);
+  return front[Math.floor(Math.random() * front.length)];
+}
+function fastestOf(list){ return list.filter((f) => f.alive).slice().sort((a, b) => effSpeed(b) - effSpeed(a))[0]; }
+function planIntent(f, all){
+  if (f.isHero || !f.alive) return null;
+  const heroes = all.filter((h) => h.isHero && h.alive);
+  if (!heroes.length) return null;
+  switch (f.kind) {
+    case "imp": {
+      if (f.moveFlip) {
+        const t = fastestOf(heroes);
+        return t ? { move:"steal", label:"Speed Snatch — steals 2 speed", targetKey:t.key, targetName:t.name } : null;
+      }
+      const t = frontTarget(heroes);
+      return t ? { move:"attack", label:"Licorice Lash", targetKey:t.key, targetName:t.name } : null;
+    }
+    case "worm": {
+      if (f.burrowed) {
+        const t = frontTarget(heroes);
+        return t ? { move:"spring", label:"Spring Ambush — heavy!", targetKey:t.key, targetName:t.name, heavy:true } : null;
+      }
+      if (f.moveFlip) return { move:"burrow", label:"Burrows underground — untargetable next round" };
+      const t = frontTarget(heroes);
+      return t ? { move:"attack", label:"Jelly Bite", targetKey:t.key, targetName:t.name } : null;
+    }
+    case "brute": {
+      if (f.chargeStage === 1) return { move:"slam", label:"JAM JAR SLAM lands this turn!", heavy:true };
+      if (f.moveFlip) return { move:"charge", label:"Winding up… Jam Jar Slam lands in 2 turns", heavy:true };
+      const t = frontTarget(heroes);
+      return t ? { move:"attack", label:"Toast Fists", targetKey:t.key, targetName:t.name } : null;
+    }
+    case "slime": {
+      const t = frontTarget(heroes);
+      return t ? { move:"attack", label:"Sour Splash", targetKey:t.key, targetName:t.name } : null;
+    }
+    default: {
+      const t = frontTarget(heroes);
+      return t ? { move:"attack", label:"Padded Jab", targetKey:t.key, targetName:t.name } : null;
+    }
+  }
+}
+function dealDamage(listIn, sourceKey, targetKey, mult, opts = {}){
+  const list = listIn.map((f) => ({ ...f }));
+  const s = list.find((f) => f.key === sourceKey);
+  const t = list.find((f) => f.key === targetKey);
+  if (!s || !t || !t.alive) return { list, lines:[], floats:[], dealt:0, perfectGuarded:false };
+  const floats = [];
+  const lines = [];
+  if (t.shield) {
+    t.shield = false;
+    lines.push(`${t.name}'s milk shield pops and soaks the whole hit!`);
+    floats.push({ key:t.key, text:"Shielded!", kind:"info" });
+    return { list, lines, floats, dealt:0, perfectGuarded:false };
+  }
+  const weak = !!t.weakTo && s.element === t.weakTo;
+  const chained = t.primed;
+  let dmg = Math.max(1, Math.round(
+    ((s.atk + s.atkMod) * mult - (t.def + t.defMod) * 0.6) * rand(0.9, 1.15) * (weak ? (opts.weakMult ?? 1.5) : 1) * (chained ? 1.5 : 1),
+  ));
+  let perfectGuarded = false;
+  if (t.guardRounds > 0) {
+    if (opts.heavy) {
+      dmg = 0;
+      perfectGuarded = true;
+      lines.push(`⭐ PERFECT GUARD! ${t.name} reads the telegraph and negates the hit completely!`);
+      floats.push({ key:t.key, text:"Perfect Guard!", kind:"info" });
+    } else {
+      dmg = Math.max(1, Math.round(dmg * 0.5));
+    }
+  }
+  t.hp = Math.max(0, t.hp - dmg);
+  if (dmg > 0) floats.push({ key:t.key, text:`-${dmg}`, kind:"dmg" });
+  if (t.hp <= 0 && t.alive) {
+    t.alive = false;
+    lines.push(`${s.name} hits ${t.name} for ${dmg}${weak ? " — weakness!" : ""}${chained ? " — weakness chain!" : ""} ${t.name} crumbles!`);
+  } else if (dmg > 0) {
+    lines.push(`${s.name} hits ${t.name} for ${dmg}${weak ? " — weakness!" : ""}${chained ? " — weakness chain!" : ""}`);
+  }
+  if (dmg > 0 && t.alive) {
+    if (chained) {
+      t.primed = false;
+      if (s.element === "Jam") { t.defMod -= 2; lines.push(`${t.name}'s crust cracks — DEF down!`); }
+      else if (s.element === "Syrup") { t.slowRounds = Math.max(t.slowRounds, 2); lines.push(`${t.name} is syrup-slowed (−4 speed)!`); }
+      else if (s.element === "Berry") { const sip = Math.max(1, Math.round(dmg * 0.25)); s.hp = Math.min(s.maxHp, s.hp + sip); lines.push(`${s.name} sips the berry splash and recovers ${sip} HP.`); floats.push({ key:s.key, text:`+${sip}`, kind:"heal" }); }
+      else { t.atkMod -= 2; lines.push(`${t.name} is mint-chilled — ATK down!`); }
+    }
+    if ((weak || opts.forcePrime) && t.alive) {
+      t.primed = true;
+      lines.push(`${t.name} is PRIMED — the next hit chains bonus damage and a status!`);
+    }
+  }
+  if (s.isHero && opts.grantsEnergy) s.energy = Math.min(ENERGY_CAP, s.energy + 22);
+  if (t.isHero && dmg > 0) t.energy = Math.min(ENERGY_CAP, t.energy + 14);
+  let spawn;
+  if (t.kind === "slime" && t.alive && !t.splitDone && !weak && list.filter((f) => !f.isHero && f.alive).length < 5) {
+    t.splitDone = true;
+    spawn = { key:`e-mini-${t.key}-${Math.floor(rand(1000, 9999))}`, name:"Mini Gummy Slime", emoji:"🟢", isHero:false, kind:"slime",
+      line:0, hp:26, maxHp:26, atk:8, def:2, speed:6, speedMod:0, atkMod:0, defMod:0,
+      element:t.element, weakTo:t.weakTo, energy:0, cooldown:0, guardRounds:0, slowRounds:0,
+      shield:false, primed:false, burrowed:false, splitDone:true, chargeStage:0, moveFlip:false, alive:true, intent:null };
+    spawn.intent = planIntent(spawn, list);
+    lines.push(`${t.name} splits! A Mini Gummy Slime wobbles out — hit slimes with their weakness to stop the split!`);
+  }
+  return { list, lines, floats, dealt:dmg, perfectGuarded, spawn };
+}
+function buildQueue(list){
+  return list.filter((f) => f.alive).slice()
+    .sort((a, b) => effSpeed(b) - effSpeed(a) || (a.isHero === b.isHero ? 0 : a.isHero ? -1 : 1))
+    .map((f) => f.key);
+}
+function startBattle(encounter, training){
+  const defs = partyDefs();
+  const heroes = defs.map((def) => {
+    const st = heroStats(def, SAVE.heroes[def.id]?.xp ?? 0);
+    const savedHp = SAVE.heroes[def.id]?.hp;
+    return { key:`h-${def.id}`, name:def.name, emoji:"", isHero:true, heroId:def.id,
+      line: LINE_ORDER[def.line] ?? 1,
+      hp: training ? st.maxHp : Math.max(1, savedHp ?? st.maxHp), maxHp:st.maxHp,
+      atk:st.atk, def:st.def, speed:st.speed, speedMod:0, atkMod:0, defMod:0,
+      element:def.element, energy: training ? ENERGY_CAP : 20, cooldown:0, guardRounds:0,
+      slowRounds:0, shield:false, primed:false, burrowed:false, splitDone:false,
+      chargeStage:0, moveFlip:false, alive:true, intent:null };
+  });
+  const enemies = encounter.enemies.map((e) => ({
+    key:`e-${e.id}`, name:e.name, emoji:e.emoji, isHero:false, kind:e.kind, line:0,
+    hp:e.hp, maxHp:e.hp, atk:e.atk, def:e.def, speed:e.speed, speedMod:0, atkMod:0, defMod:0,
+    element:e.element, weakTo:e.weakTo, energy:0, cooldown:0, guardRounds:0, slowRounds:0,
+    shield:false, primed:false, burrowed:false, splitDone:false, chargeStage:0,
+    moveFlip: Math.random() < 0.5, alive:true, intent:null,
+  }));
+  const all = [...heroes, ...enemies];
+  for (const f of all) if (!f.isHero) f.intent = planIntent(f, all);
+  BATTLE = {
+    encounter, training: !!training, fighters: all, queue: buildQueue(all), qIndex: 0, round: 1,
+    log: [encounter.intro,
+      "One timeline, fastest first — the ribbon up top shows exactly who acts next. Every enemy's next move and target is written on its card, and it's always true."],
+    potions: SAVE.potions, tonics: SAVE.tonics, tonicPick: false, selected: null,
+    anim: {}, floats: [], potionsUsed: 0, tonicsUsed: 0, finished: false, floatSeq: 0, timer: null,
+  };
+  render();
+}
+function bCurrent(){ return BATTLE ? BATTLE.fighters.find((f) => f.key === BATTLE.queue[BATTLE.qIndex]) : undefined; }
+function bActingHero(){ const c = bCurrent(); return c && c.isHero && c.alive ? c : undefined; }
+function bHeroDef(){ const h = bActingHero(); return h?.heroId ? partyDefs().find((d) => d.id === h.heroId) : undefined; }
+function bTargetable(){ return BATTLE.fighters.filter((f) => !f.isHero && f.alive && !f.burrowed); }
+function bSelectedTarget(){ const t = bTargetable(); return t.find((f) => f.key === BATTLE.selected) ?? t[0]; }
+function bPushLog(lines){ BATTLE.log = [...BATTLE.log, ...lines].slice(-48); }
+function bShowFx(newFloats, newAnim){
+  const withIds = newFloats.map((f) => ({ ...f, id: ++BATTLE.floatSeq }));
+  if (withIds.length) {
+    BATTLE.floats = [...BATTLE.floats.slice(-8), ...withIds];
+    const ids = new Set(withIds.map((w) => w.id));
+    setTimeout(() => { if (BATTLE) { BATTLE.floats = BATTLE.floats.filter((p) => !ids.has(p.id)); render(); } }, 1100);
+  }
+  const keys = Object.keys(newAnim);
+  if (keys.length) {
+    BATTLE.anim = { ...BATTLE.anim, ...newAnim };
+    setTimeout(() => { if (BATTLE) { const next = { ...BATTLE.anim }; for (const k of keys) delete next[k]; BATTLE.anim = next; render(); } }, 760);
+  }
+}
+function bFinish(victory, finalList){
+  if (BATTLE.finished) return;
+  BATTLE.finished = true;
+  const heroHp = {};
+  for (const f of finalList) if (f.isHero && f.heroId) heroHp[f.heroId] = f.hp;
+  const result = { victory, heroHp, potionsUsed: BATTLE.potionsUsed, tonicsUsed: BATTLE.tonicsUsed };
+  setTimeout(() => handleBattleFinish(result), 1000);
+}
+function bInsertSpawn(list, spawn){
+  if (!spawn) return list;
+  const next = [...list, spawn];
+  BATTLE.queue = [...BATTLE.queue, spawn.key];
+  return next;
+}
+function bAdvance(list, lines){
+  const foesLeft = list.filter((f) => !f.isHero && f.alive);
+  const heroesLeft = list.filter((f) => f.isHero && f.alive);
+  bPushLog(lines);
+  if (foesLeft.length === 0) { BATTLE.fighters = list; bPushLog([BATTLE.training ? "Practice complete — nicely done!" : "Victory! The kingdom is a little safer."]); render(); bFinish(true, list); return; }
+  if (heroesLeft.length === 0) { BATTLE.fighters = list; bPushLog([BATTLE.training ? "The sparring partners call it — practice over." : "The party crumbles…"]); render(); bFinish(false, list); return; }
+  let idx = BATTLE.qIndex + 1;
+  while (idx < BATTLE.queue.length && !list.find((f) => f.key === BATTLE.queue[idx])?.alive) idx++;
+  if (idx < BATTLE.queue.length) { BATTLE.fighters = list; BATTLE.qIndex = idx; render(); return; }
+  list = list.map((f) => ({ ...f,
+    cooldown: f.isHero ? Math.max(0, f.cooldown - 1) : f.cooldown,
+    guardRounds: Math.max(0, f.guardRounds - 1),
+    slowRounds: Math.max(0, f.slowRounds - 1) }));
+  for (const f of list) if (!f.isHero && f.alive) f.intent = planIntent(f, list);
+  BATTLE.fighters = list;
+  BATTLE.queue = buildQueue(list);
+  BATTLE.qIndex = 0;
+  BATTLE.round += 1;
+  render();
+}
+function runEnemyTurn(enemyKey){
+  if (!BATTLE) return;
+  let list = BATTLE.fighters.map((f) => ({ ...f }));
+  const me = list.find((f) => f.key === enemyKey);
+  if (!me || !me.alive || BATTLE.finished) return;
+  const intent = me.intent ?? planIntent(me, list);
+  const lines = [];
+  const animMap = { [me.key]: "ck-lunge-l" };
+  const allFloats = [];
+  const heroes = list.filter((f) => f.isHero && f.alive);
+  const hitHero = (targetKey, mult, heavy) => {
+    const res = dealDamage(list, me.key, targetKey, mult, { heavy });
+    list = res.list;
+    lines.push(...res.lines);
+    allFloats.push(...res.floats);
+    const tgt = list.find((f) => f.key === targetKey);
+    if (tgt) animMap[tgt.key] = res.perfectGuarded ? "ck-ult" : "ck-hit";
+    if (res.perfectGuarded) {
+      const counter = dealDamage(list, targetKey, me.key, 1, {});
+      list = counter.list;
+      lines.push(...counter.lines.map((l) => l.replace("hits", "counter-hits")));
+      allFloats.push(...counter.floats);
+    }
+    list = bInsertSpawn(list, res.spawn);
+  };
+  if (!intent || !heroes.length) { bAdvance(list, lines); return; }
+  let setBurrow = null;
+  let setCharge = null;
+  switch (intent.move) {
+    case "burrow":
+      setBurrow = true;
+      lines.push(`${me.name} burrows underground — it can't be targeted until it springs!`);
+      break;
+    case "spring": {
+      setBurrow = false;
+      const t = list.find((f) => f.key === intent.targetKey && f.alive) ?? frontTarget(list.filter((f) => f.isHero));
+      if (t) hitHero(t.key, 1.7, true);
+      break;
+    }
+    case "steal": {
+      const t = list.find((f) => f.key === intent.targetKey && f.alive) ?? fastestOf(list.filter((f) => f.isHero));
+      if (t) {
+        hitHero(t.key, 0.7);
+        const after = list.find((f) => f.key === t.key);
+        if (after?.alive) { after.speedMod -= 2; lines.push(`${me.name} snatches speed — ${after.name} is 2 slower!`); }
+      }
+      break;
+    }
+    case "charge":
+      setCharge = 1;
+      lines.push(`${me.name} hauls a jam jar overhead… Jam Jar Slam lands on his next turn. Guard on that turn to Perfect Guard it!`);
+      break;
+    case "slam": {
+      setCharge = 0;
+      animMap[me.key] = "ck-ult";
+      lines.push(`${me.name} unleashes JAM JAR SLAM on the whole party!`);
+      for (const h of list.filter((f) => f.isHero && f.alive)) hitHero(h.key, 1.9, true);
+      break;
+    }
+    default: {
+      const t = list.find((f) => f.key === intent.targetKey && f.alive) ?? frontTarget(list.filter((f) => f.isHero));
+      if (t) hitHero(t.key, rand(0.95, 1.25));
+    }
+  }
+  const meNow = list.find((f) => f.key === enemyKey);
+  if (meNow) {
+    meNow.moveFlip = !meNow.moveFlip;
+    if (setBurrow !== null) meNow.burrowed = setBurrow;
+    if (setCharge !== null) meNow.chargeStage = setCharge;
+    meNow.intent = planIntent(meNow, list);
+  }
+  bShowFx(allFloats, animMap);
+  bAdvance(list, lines);
+}
+function heroHit(targetKey, mult, opts){
+  const actingHero = bActingHero();
+  if (!actingHero) return null;
+  const res = dealDamage(BATTLE.fighters, actingHero.key, targetKey, mult, opts);
+  const list = bInsertSpawn(res.list, res.spawn);
+  const animMap = { [actingHero.key]: "ck-lunge-r" };
+  const tgt = list.find((f) => f.key === targetKey);
+  if (tgt) animMap[tgt.key] = tgt.alive ? "ck-hit" : "ck-crumble";
+  bShowFx(res.floats, animMap);
+  return { list, lines: res.lines };
+}
+function doAttack(targetKey){
+  const actingHero = bActingHero();
+  if (!actingHero || BATTLE.tonicPick) return;
+  const r = heroHit(targetKey, 1, { grantsEnergy: true });
+  if (r) bAdvance(r.list, r.lines);
+}
+function doSkill(targetKey){
+  const actingHero = bActingHero();
+  const heroDef = bHeroDef();
+  if (!actingHero || !heroDef || actingHero.cooldown > 0) return;
+  if ((heroDef.id === "crumbwell" || heroDef.id === "waffle") && !targetKey) return;
+  let list = BATTLE.fighters.map((f) => ({ ...f }));
+  const me = list.find((f) => f.key === actingHero.key);
+  me.cooldown = heroDef.skillCooldown;
+  const lines = [`${me.name} uses ${heroDef.skillName}!`];
+  const animMap = { [me.key]: "ck-lunge-r" };
+  const allFloats = [];
+  if (heroDef.id === "crumbwell") {
+    const res = dealDamage(list, me.key, targetKey, 1.7, {});
+    list = bInsertSpawn(res.list, res.spawn);
+    list.find((f) => f.key === me.key).guardRounds = 2;
+    lines.push(...res.lines, `${me.name}'s jam shield gleams — guard up for 2 rounds!`);
+    allFloats.push(...res.floats);
+  } else if (heroDef.id === "parfait") {
+    const ally = list.filter((f) => f.isHero && f.alive).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    const heal = Math.round(ally.maxHp * 0.45);
+    ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+    lines.push(`${ally.name} recovers ${heal} HP.`);
+    allFloats.push({ key: ally.key, text: `+${heal}`, kind: "heal" });
+  } else if (heroDef.id === "waffle") {
+    const res = dealDamage(list, me.key, targetKey, 2.1, {});
+    list = bInsertSpawn(res.list, res.spawn);
+    lines.push(...res.lines);
+    allFloats.push(...res.floats);
+  } else if (heroDef.id === "miso") {
+    for (let i = 0; i < 3; i++) {
+      const foes = list.filter((f) => !f.isHero && f.alive && !f.burrowed);
+      if (!foes.length) break;
+      const t = foes[Math.floor(Math.random() * foes.length)];
+      const res = dealDamage(list, me.key, t.key, 0.62, {});
+      list = bInsertSpawn(res.list, res.spawn);
+      lines.push(...res.lines);
+      allFloats.push(...res.floats);
+    }
+  }
+  bShowFx(allFloats, animMap);
+  bAdvance(list, lines);
+}
+function doUlt(empowered){
+  const actingHero = bActingHero();
+  const heroDef = bHeroDef();
+  if (!actingHero || !heroDef || actingHero.energy < 100) return;
+  let list = BATTLE.fighters.map((f) => ({ ...f }));
+  const me = list.find((f) => f.key === actingHero.key);
+  me.energy = 0;
+  const power = empowered ? 1.4 : 1;
+  const lines = [`🌟 ${me.name} unleashes ${heroDef.ultName}${empowered ? " — OVERCHARGED!" : ""}!`];
+  const allFloats = [];
+  const hitFoe = (key, mult, opts) => {
+    const res = dealDamage(list, me.key, key, mult, opts);
+    list = bInsertSpawn(res.list, res.spawn);
+    lines.push(...res.lines);
+    allFloats.push(...res.floats);
+  };
+  if (heroDef.id === "crumbwell") {
+    const t = bSelectedTarget();
+    if (t) hitFoe(t.key, 2.4 * power, { forcePrime: true });
+  } else if (heroDef.id === "parfait") {
+    for (const ally of list.filter((f) => f.isHero && f.alive)) {
+      const heal = Math.round(ally.maxHp * 0.35 * power);
+      ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+      ally.slowRounds = 0;
+      if (ally.speedMod < 0) ally.speedMod = 0;
+      lines.push(`${ally.name} recovers ${heal} HP and feels fresh — slows and stolen speed cleansed.`);
+      allFloats.push({ key: ally.key, text: `+${heal}`, kind: "heal" });
+    }
+  } else if (heroDef.id === "waffle") {
+    for (const foe of list.filter((f) => !f.isHero && f.alive)) {
+      hitFoe(foe.key, 1.15 * power, { weakMult: 1.75 });
+      const after = list.find((f) => f.key === foe.key);
+      if (after?.alive) after.slowRounds = 2;
+    }
+    lines.push("Sticky syrup slows every enemy (−4 speed) for 2 rounds!");
+  } else if (heroDef.id === "miso") {
+    const t = fastestOf(list.filter((f) => !f.isHero && f.alive && !f.burrowed)) ?? fastestOf(list.filter((f) => !f.isHero));
+    if (t) {
+      for (let i = 0; i < 3; i++) {
+        const cur = list.find((f) => f.key === t.key);
+        if (!cur?.alive) break;
+        hitFoe(t.key, 0.85 * power);
+      }
+      const after = list.find((f) => f.key === t.key);
+      if (after?.alive) { after.speedMod -= 3; me.speedMod += 3; lines.push(`${me.name} steals 3 speed from ${after.name} — the ribbon reshuffles!`); }
+    }
+  }
+  bShowFx(allFloats, { [me.key]: "ck-ult" });
+  bAdvance(list, lines);
+}
+function doGuard(){
+  const actingHero = bActingHero();
+  if (!actingHero) return;
+  const list = BATTLE.fighters.map((f) => (f.key === actingHero.key ? { ...f, guardRounds: 2, energy: Math.min(ENERGY_CAP, f.energy + 12) } : f));
+  bAdvance(list, [`${actingHero.name} guards — incoming damage exactly halved for 2 rounds, and a telegraphed heavy guarded on its landing turn is negated outright (Perfect Guard). Meter +12.`]);
+}
+function doPotion(){
+  const actingHero = bActingHero();
+  if (!actingHero || BATTLE.potions <= 0) return;
+  const allies = BATTLE.fighters.filter((f) => f.isHero && f.alive);
+  const hurt = allies.filter((f) => f.hp < f.maxHp);
+  BATTLE.potions -= 1;
+  BATTLE.potionsUsed += 1;
+  if (!hurt.length) {
+    const list = BATTLE.fighters.map((f) => (f.key === actingHero.key ? { ...f, shield: true } : f));
+    bShowFx([{ key: actingHero.key, text: "Shield up!", kind: "info" }], {});
+    bAdvance(list, [`Everyone's full, so ${actingHero.name} wears the Healing Milk as a one-hit shield — the next hit is soaked completely.`]);
+    return;
+  }
+  const ally = hurt.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  const heal = Math.round(ally.maxHp * 0.4);
+  const list = BATTLE.fighters.map((f) => (f.key === ally.key ? { ...f, hp: Math.min(f.maxHp, f.hp + heal) } : f));
+  bShowFx([{ key: ally.key, text: `+${heal}`, kind: "heal" }], {});
+  bAdvance(list, [`${actingHero.name} shares a Healing Milk — ${ally.name} recovers ${heal} HP.`]);
+}
+function doTonic(targetKey){
+  const actingHero = bActingHero();
+  if (!actingHero || BATTLE.tonics <= 0) return;
+  const list = BATTLE.fighters.map((f) => (f.key === targetKey ? { ...f, energy: Math.max(f.energy, 100) } : f));
+  BATTLE.tonics -= 1;
+  BATTLE.tonicsUsed += 1;
+  BATTLE.tonicPick = false;
+  BATTLE.fighters = list;
+  const t = list.find((f) => f.key === targetKey);
+  bPushLog([`${actingHero.name} pops an Energy Tonic for ${t?.name ?? "an ally"} — ultimate charged! (Tonics are a free action: ${actingHero.name} still moves.)`]);
+  bShowFx([{ key: targetKey, text: "Ult charged!", kind: "info" }], {});
+  render();
+}
+function doFlee(){
+  const heroHp = {};
+  for (const f of BATTLE.fighters) if (f.isHero && f.heroId) heroHp[f.heroId] = f.hp;
+  handleFlee(heroHp, BATTLE.potionsUsed, BATTLE.tonicsUsed);
+}
+function floatLayerHTML(fkey){
+  const mine = BATTLE.floats.filter((f) => f.key === fkey);
+  if (!mine.length) return "";
+  return `<span class="floatlayer" aria-hidden="true">${mine.map((f) => `<span class="ck-float ${f.kind}">${esc(f.text)}</span>`).join("")}</span>`;
+}
+function battleHTML(){
+  const B = BATTLE;
+  const enc = B.encounter;
+  const actingHero = bActingHero();
+  const heroDef = bHeroDef();
+  const selectedTarget = actingHero ? bSelectedTarget() : undefined;
+  const ribbon = B.queue.slice(B.qIndex).map((k) => B.fighters.find((f) => f.key === k)).filter((f) => f && f.alive);
+  let html = `<section aria-label="Battle: ${esc(enc.name)}" class="card">
+    <div class="battlehead">
+      <h2 class="font-display">${esc(enc.name)}</h2>
+      <span class="roundpill">Round ${B.round}</span>
+    </div>
+    <p class="sub" style="margin:.15rem 0 0">${esc(enc.place)}${B.training ? " · Practice — no stakes, heroes keep their HP" : ""}</p>
+    <div class="ribbon" aria-label="Turn order, fastest first">
+      <span class="next">NEXT →</span>
+      ${ribbon.map((f, i) => `<span class="chip ${i === 0 ? "first" : ""}">${f.isHero ? `<img src="${IMAGES[f.heroId ?? ""]}" alt="" />` : `<span aria-hidden="true">${f.emoji}</span>`}<span class="nm">${esc(f.name.split(" ")[0])}</span><span class="sp">${effSpeed(f)}</span></span>`).join("")}
+    </div>
+    <div class="foes">`;
+  for (const f of B.fighters.filter((x) => !x.isHero)) {
+    const img = f.key === "e-brute" ? BOSS_IMAGE : (f.kind ? ENEMY_IMAGES[f.kind] : undefined);
+    const isSel = selectedTarget?.key === f.key;
+    const disabled = !f.alive || f.burrowed || !actingHero;
+    const aria = f.alive
+      ? (f.burrowed ? `${f.name} is burrowed underground` : `Attack ${f.name}. Next move: ${f.intent?.label ?? ""}${f.intent?.targetName ? ` on ${f.intent.targetName}` : ""}`)
+      : `${f.name} defeated`;
+    html += `<button type="button" class="foe ${isSel && f.alive ? "sel" : ""} ${f.alive ? "" : "dead"} ${f.intent?.heavy && f.alive ? "ck-telegraph" : ""} ${B.anim[f.key] ?? ""}" data-act="foe" data-key="${f.key}" ${disabled ? "disabled" : ""} aria-label="${esc(aria)}">
+      ${floatLayerHTML(f.key)}
+      ${img ? `<img src="${img}" alt="${esc(f.name)}" class="${f.alive ? "" : "ck-crumble"}" />` : `<span class="big ${f.alive ? "" : "ck-crumble"}" aria-hidden="true">${f.emoji}</span>`}
+      <span class="fname">${esc(f.name)}</span>
+      ${hpBarHTML(f.hp, f.maxHp)}
+      <span class="weak">Weak to ${f.weakTo} · ${f.element}${f.primed ? " · 💥 PRIMED" : ""}</span>
+      ${f.alive ? `<span class="intent ${f.intent?.heavy ? "heavy" : ""}">🎯 ${f.burrowed ? "Burrowed — springs soon!" : `${esc(f.intent?.label ?? "")}${f.intent?.targetName ? ` → <strong>${esc(f.intent.targetName)}</strong>` : ""}`}</span>` : `<span class="weak" style="font-weight:700">Crumbled</span>`}
+    </button>`;
+  }
+  html += `</div><div class="partygrid">`;
+  for (const f of B.fighters.filter((x) => x.isHero)) {
+    const tonicOk = B.tonicPick && f.alive && f.energy < 100;
+    html += `<div class="fighter ${B.anim[f.key] ?? ""} ${actingHero?.key === f.key ? "acting" : ""} ${f.alive ? "" : "dead"} ${tonicOk ? "tonicok" : ""}" ${tonicOk ? `data-act="hero-tonic" data-key="${f.key}" role="button" tabindex="0" aria-label="Give Energy Tonic to ${esc(f.name)}"` : ""}>
+      ${floatLayerHTML(f.key)}
+      <img src="${IMAGES[f.heroId ?? ""]}" alt="${esc(f.name)}" class="${f.alive ? "ck-bob-slow" : "ck-crumble"}" />
+      <p class="fname">${esc(f.name)}</p>
+      <p class="fmeta">${f.line === 0 ? "FRONT" : f.line === 1 ? "MIDDLE" : "REAR"} · SPD ${effSpeed(f)}${f.shield ? " · 🛡️ shield" : ""}${f.guardRounds > 0 ? " · guarding" : ""}</p>
+      ${hpBarHTML(f.hp, f.maxHp)}
+      <div class="energy" role="img" aria-label="Ultimate charge ${Math.round(f.energy)} of 150"><div class="${f.energy >= 150 ? "full" : ""}" style="width:${Math.round((f.energy / ENERGY_CAP) * 100)}%"></div></div>
+      <p class="fstat">${!f.alive ? "Crumbled" : actingHero?.key === f.key ? "Your move!" : f.cooldown > 0 ? `Skill ready in ${f.cooldown}` : "Waiting"}</p>
+    </div>`;
+  }
+  html += `</div>`;
+  if (actingHero && heroDef) {
+    const needsTarget = heroDef.id === "crumbwell" || heroDef.id === "waffle";
+    const potionUseless = B.fighters.every((f) => !f.isHero || !f.alive || f.hp >= f.maxHp) && actingHero.shield;
+    const tonicUseless = B.fighters.filter((f) => f.isHero && f.alive).every((f) => f.energy >= 100);
+    html += `<div class="actions">
+      <p class="turnline font-display">${esc(actingHero.name)}'s turn <span>— tap an enemy to attack it, or pick a move:</span></p>`;
+    if (B.tonicPick) {
+      html += `<div class="tonicbox">
+        <p style="margin:0;font-weight:700">⚡ Tap a hero above to charge their ultimate (heroes already at 100+ can't take one).</p>
+        <button type="button" data-act="b-tonic-cancel">Cancel</button>
+      </div>`;
+    } else {
+      html += `<div class="actgrid">
+        <button type="button" class="a-attack" data-act="b-attack" ${!selectedTarget ? "disabled" : ""}>⚔️ Attack${selectedTarget ? ` ${esc(selectedTarget.name.split(" ").slice(0, 2).join(" "))}` : ""}</button>
+        <button type="button" class="a-skill" data-act="b-skill" ${actingHero.cooldown > 0 || (needsTarget && !selectedTarget) ? "disabled" : ""}>✨ ${esc(heroDef.skillName)}${actingHero.cooldown > 0 ? ` (ready in ${actingHero.cooldown})` : ""}</button>
+        <button type="button" class="a-ult" data-act="b-ult" ${actingHero.energy < 100 || (heroDef.id === "crumbwell" && !selectedTarget) ? "disabled" : ""}>🌟 ${esc(heroDef.ultName)}${actingHero.energy >= 150 ? " — OVERCHARGED!" : actingHero.energy >= 100 ? "" : ` (${Math.round(actingHero.energy)}/100)`}</button>
+        <button type="button" class="a-guard" data-act="b-guard">🛡️ Guard</button>
+        <button type="button" class="a-milk" data-act="b-milk" ${B.potions <= 0 || potionUseless ? "disabled" : ""}>🥛 Healing Milk (${B.potions})</button>
+        <button type="button" class="a-tonic" data-act="b-tonic" ${B.tonics <= 0 || tonicUseless ? "disabled" : ""}>⚡ Tonic (${B.tonics})</button>
+      </div>`;
+    }
+    html += `<p class="skillnote">${esc(heroDef.skillDesc)} ${esc(heroDef.ultDesc)} Ultimates cost the full meter (100, or bank to 150 for the overcharged version) and never refund themselves — charge builds from attacks, guarding, and hits taken.</p>
+      <button type="button" class="linkbtn" data-act="b-flee">${B.training ? "End practice" : "Run back to the village"}</button>
+    </div>`;
+  } else {
+    html += `<p class="font-display" role="status" style="margin-top:1rem;font-size:1.125rem;font-weight:700">${B.finished ? "…" : "Enemies are moving…"}</p>`;
+  }
+  html += `<div class="blog" id="battle-log" aria-label="Battle log">${B.log.map((line) => `<p>${esc(line)}</p>`).join("")}</div>`;
+  html += `</section>`;
+  return html;
+}
+function battleAfterRender(){
+  const logEl = document.getElementById("battle-log");
+  if (logEl) logEl.scrollTop = logEl.scrollHeight;
+  if (!BATTLE || BATTLE.finished) return;
+  const cur = bCurrent();
+  if (BATTLE.timer) { clearTimeout(BATTLE.timer); BATTLE.timer = null; }
+  if (cur && !cur.isHero && cur.alive) {
+    const key = cur.key;
+    BATTLE.timer = setTimeout(() => {
+      if (!BATTLE || BATTLE.finished) return;
+      const c = bCurrent();
+      if (c && c.key === key && !c.isHero && c.alive) runEnemyTurn(key);
+    }, 750);
+  }
+}
+function battleAction(act, el){
+  if (!BATTLE) return;
+  switch (act) {
+    case "foe": {
+      const key = el.dataset.key;
+      BATTLE.selected = key;
+      doAttack(key);
+      break;
+    }
+    case "hero-tonic": doTonic(el.dataset.key); break;
+    case "b-attack": { const t = bSelectedTarget(); if (t) doAttack(t.key); break; }
+    case "b-skill": {
+      const def = bHeroDef();
+      const needsTarget = def && (def.id === "crumbwell" || def.id === "waffle");
+      doSkill(needsTarget ? bSelectedTarget()?.key : undefined);
+      break;
+    }
+    case "b-ult": doUlt(bActingHero() && bActingHero().energy >= 150); break;
+    case "b-guard": doGuard(); break;
+    case "b-milk": doPotion(); break;
+    case "b-tonic": BATTLE.tonicPick = true; render(); break;
+    case "b-tonic-cancel": BATTLE.tonicPick = false; render(); break;
+    case "b-flee": doFlee(); break;
+  }
+}
+
+// =====================================================================
+// BUTTONS-PASSIVE — the battle resolves hands-off on real d20 rolls;
+// only a confirmed result is banked.
+// =====================================================================
+const d20 = () => 1 + Math.floor(Math.random() * 20);
+const dDie = (sides) => 1 + Math.floor(Math.random() * sides);
+function simulatePassive(encounter, defs, save){
+  const heroes = defs.map((def) => {
+    const st = heroStats(def, save.heroes[def.id]?.xp ?? 0);
+    const savedHp = save.heroes[def.id]?.hp;
+    return { key:`h-${def.id}`, name:def.name, isHero:true, heroId:def.id,
+      hp: Math.max(1, savedHp ?? st.maxHp), maxHp:st.maxHp, atk:st.atk, def:st.def, speed:st.speed };
+  });
+  const enemies = encounter.enemies.map((e) => ({
+    key:`e-${e.id}`, name:e.name, isHero:false, hp:e.hp, maxHp:e.hp, atk:e.atk, def:e.def, speed:e.speed,
+  }));
+  const all = [...heroes, ...enemies];
+  const log = [`🎲 The party auto-battles the ${encounter.name} — dice decide everything.`];
+  let rounds = 0;
+  const alive = (c) => c.hp > 0;
+  while (heroes.some(alive) && enemies.some(alive) && rounds < 40) {
+    rounds++;
+    const order = all.filter(alive).slice().sort((a, b) => b.speed - a.speed);
+    for (const actor of order) {
+      if (!alive(actor)) continue;
+      const foes = (actor.isHero ? enemies : heroes).filter(alive);
+      if (!foes.length) break;
+      const target = foes[0];
+      const roll = d20();
+      const guardNumber = 10 + Math.floor(target.def / 2);
+      const edge = Math.floor(actor.atk / 6);
+      if (roll === 1) { log.push(`Round ${rounds}: ${actor.name} rolls 🎲1 — a total whiff!`); continue; }
+      if (roll !== 20 && roll + edge < guardNumber) { log.push(`Round ${rounds}: ${actor.name} rolls 🎲${roll}+${edge} vs guard ${guardNumber} — miss.`); continue; }
+      const crit = roll === 20;
+      let dmg = dDie(8) + Math.floor(actor.atk / 2) - Math.floor(target.def / 3);
+      if (crit) dmg *= 2;
+      dmg = Math.max(1, dmg);
+      target.hp = Math.max(0, target.hp - dmg);
+      log.push(`Round ${rounds}: ${actor.name} rolls 🎲${roll}${crit ? " — CRITICAL!" : ""} and hits ${target.name} for ${dmg}${target.hp <= 0 ? ` — ${target.name} crumbles!` : ""}`);
+    }
+  }
+  const victory = enemies.every((e) => !alive(e)) && heroes.some(alive);
+  log.push(victory ? `🏆 After ${rounds} rounds of dice, the party wins!` : `The dice turned — after ${rounds} rounds the party is carried home.`);
+  const heroHp = {};
+  for (const h of heroes) if (h.heroId) heroHp[h.heroId] = h.hp;
+  return { victory, heroHp, log, rounds };
+}
+function startPassive(encounter){
+  PASSIVE = { encounter, result: simulatePassive(encounter, partyDefs(), SAVE), revealed: 3, confirmed: false, timer: null };
+  render();
+}
+function passivePlayOut(){
+  if (!PASSIVE) return;
+  if (PASSIVE.timer) clearInterval(PASSIVE.timer);
+  PASSIVE.timer = setInterval(() => {
+    if (!PASSIVE) return;
+    if (PASSIVE.revealed >= PASSIVE.result.log.length) { clearInterval(PASSIVE.timer); PASSIVE.timer = null; render(); return; }
+    PASSIVE.revealed += 1;
+    render();
+  }, 260);
+}
+function passiveHTML(){
+  const P = PASSIVE;
+  const enc = P.encounter;
+  const doneRevealing = P.revealed >= P.result.log.length;
+  let html = `<section aria-label="Buttons-passive battle: ${esc(enc.name)}" class="card">
+    <div class="battlehead">
+      <h2 class="font-display">🎲 Buttons-Passive: ${esc(enc.name)}</h2>
+      <span class="roundpill">Hands off — just confirm</span>
+    </div>
+    <p class="sub" style="margin:.15rem 0 0">${esc(enc.place)} · Every swing was a real d20 roll under the hood — hit rolls against guard numbers, damage dice and all. Nothing is banked until you confirm the result.</p>
+    <div class="passivelog" id="passive-log" aria-label="Auto-battle dice log">
+      ${P.result.log.slice(0, P.revealed).map((line) => `<p>${esc(line)}</p>`).join("")}
+      ${!doneRevealing ? `<p style="opacity:.6">🎲 rolling…</p>` : ""}
+    </div>`;
+  if (!doneRevealing) {
+    html += `<div style="margin-top:.75rem;display:flex;gap:.5rem">
+      <button type="button" class="btn btn-blue" data-act="passive-play" style="min-height:2.75rem">▶ Watch the dice roll</button>
+      <button type="button" class="btn btn-dark" data-act="passive-skip" style="min-height:2.75rem">Skip to the result</button>
+    </div>`;
+  } else {
+    const r = P.result;
+    html += `<div class="resultbox ${r.victory ? "win" : "lose"}">
+      <p class="rtitle font-display">${r.victory ? `🏆 Victory in ${r.rounds} rounds!` : `Carried home after ${r.rounds} rounds.`}</p>
+      <p style="margin:.25rem 0 0;font-size:.875rem">${r.victory
+        ? `Confirming banks +${enc.crumbs} crumbs and +${enc.xp} XP for the party (benched heroes earn half), with the party's HP as the dice left it.`
+        : "Confirming carries the party back to the Fountain of Milk at half health, exactly like a hands-on defeat. No crumbs lost."}</p>
+      <div style="margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem">
+        <button type="button" class="btn btn-green" data-act="passive-confirm" ${P.confirmed ? "disabled" : ""} style="min-height:2.75rem">✓ Confirm result</button>
+        <button type="button" class="btn" data-act="passive-cancel" style="background:#fff;min-height:2.75rem">Walk away (banks nothing)</button>
+      </div>
+    </div>`;
+  }
+  html += `</section>`;
+  return html;
+}
+function passiveAfterRender(){
+  const el = document.getElementById("passive-log");
+  if (el) el.scrollTop = el.scrollHeight;
+}
+function passiveAction(act){
+  if (!PASSIVE) return;
+  switch (act) {
+    case "passive-play": passivePlayOut(); break;
+    case "passive-skip":
+      if (PASSIVE.timer) { clearInterval(PASSIVE.timer); PASSIVE.timer = null; }
+      PASSIVE.revealed = PASSIVE.result.log.length;
+      render();
+      break;
+    case "passive-confirm": {
+      if (PASSIVE.confirmed) return;
+      PASSIVE.confirmed = true;
+      if (PASSIVE.timer) clearInterval(PASSIVE.timer);
+      const result = { victory: PASSIVE.result.victory, heroHp: PASSIVE.result.heroHp };
+      handlePassiveConfirm(result);
+      break;
+    }
+    case "passive-cancel":
+      if (PASSIVE.timer) clearInterval(PASSIVE.timer);
+      PASSIVE = null;
+      render();
+      break;
+  }
+}
+
+// =====================================================================
+// BANANA BOUNCE BONUS RUN — side-scrolling bonus stage with the
+// 🔵 🟣 🔵 portal tune. Physics sub-stepped so slow devices don't
+// tunnel through floors (same fix as the shipped Space build).
+// =====================================================================
+const BW = 60, BH = 9, BVIEW = 20;
+const BLEVEL = [
+  "............................................................",
+  "............................................................",
+  ".....B......C...........B.b.....C...........................",
+  "..S.#####...###.....B..#####....###.....B......C............",
+  ".................E...........E........#####..........X......",
+  ".#######....#########....########..........#############....",
+  "......C..........B....C.........B....a...........c..........",
+  "############################################################",
+  "............................................................",
+];
+const PORTAL_EMOJI = { a:"🟣", b:"🔵", c:"🟠" };
+const BSEQUENCE = ["b", "a", "b"];
+function bSolid(tx, ty){
+  if (tx < 0 || tx >= BW) return true;
+  if (ty < 0 || ty >= BH) return false;
+  const ch = (BLEVEL[ty] ?? "")[tx] ?? ".";
+  return ch === "#" || ch === "=";
+}
+function startBonus(){
+  const bananas = [], coins = [], portals = [], ents = [];
+  BLEVEL.forEach((row, y) => row.split("").forEach((ch, x) => {
+    if (ch === "B") bananas.push({ x, y });
+    else if (ch === "C") coins.push({ x, y });
+    else if (ch === "E") ents.push({ x, y, dir: 1, baseX: x, alive: true });
+    else if (ch === "a" || ch === "b" || ch === "c") portals.push({ x, y, id: ch });
+  }));
+  BONUS = {
+    phys: { x:2, y:4, vx:0, vy:0, face:1, ground:false, slashUntil:0 },
+    keys: { left:false, right:false },
+    enemies: ents, taken: new Set(), lastSafe: { x:2, y:4 },
+    gems: 0, counts: { bananas:0, coins:0, slashed:0 },
+    msg: "Run right! Gather 🍌 and 🪙, slash sprouts with ⚔️, then solve the portal tune to reach the exit.",
+    done: false, raf: 0, last: 0, cells: { bananas, coins, portals },
+  };
+  render();
+}
+function stopBonusLoop(){
+  if (BONUS && BONUS.raf) cancelAnimationFrame(BONUS.raf);
+  if (BONUS) BONUS.raf = 0;
+}
+function bonusSetMsg(m){
+  BONUS.msg = m;
+  const el = document.getElementById("bonus-msg");
+  if (el) el.textContent = m;
+}
+function bonusSyncHud(){
+  const c = BONUS.counts;
+  const crumbs = c.bananas * 3 + c.coins * 5 + c.slashed * 4;
+  const hud = document.getElementById("bonus-counts");
+  if (hud) hud.textContent = `🍌 ${c.bananas} · 🪙 ${c.coins} · 🌿 ${c.slashed} · = ${crumbs} crumbs banked at the exit`;
+  const gems = document.getElementById("bonus-gems");
+  if (gems) gems.textContent = "💎".repeat(BONUS.gems) + "▫️".repeat(BSEQUENCE.length - BONUS.gems);
+}
+function bonusFrame(now){
+  if (!BONUS || BONUS.done) return;
+  BONUS.raf = requestAnimationFrame(bonusFrame);
+  const dt = Math.min(32, now - (BONUS.last || now));
+  BONUS.last = now;
+  const p = BONUS.phys;
+  const SPEED = 0.0095, GRAV = 0.0035;
+  p.vx = BONUS.keys.left ? -SPEED : BONUS.keys.right ? SPEED : 0;
+  if (p.vx !== 0) p.face = p.vx > 0 ? 1 : -1;
+  p.ground = false;
+  let remaining = dt;
+  while (remaining > 0) {
+    const sub = Math.min(8, remaining);
+    remaining -= sub;
+    p.x += p.vx * sub;
+    const box = { l: p.x + 0.15, r: p.x + 0.85, t: p.y + 0.1, b: p.y + 0.95 };
+    if (p.vx > 0 && (bSolid(Math.floor(box.r), Math.floor(box.t + 0.2)) || bSolid(Math.floor(box.r), Math.floor(box.b - 0.2)))) p.x = Math.floor(box.r) - 0.86;
+    if (p.vx < 0 && (bSolid(Math.floor(box.l), Math.floor(box.t + 0.2)) || bSolid(Math.floor(box.l), Math.floor(box.b - 0.2)))) p.x = Math.floor(box.l) + 1.01;
+    p.vy = Math.min(0.9, p.vy + GRAV * sub * 0.06 * 16);
+    p.y += p.vy * sub * 0.06;
+    const nb = { l: p.x + 0.15, r: p.x + 0.85, t: p.y + 0.1, b: p.y + 0.95 };
+    if (p.vy >= 0 && (bSolid(Math.floor(nb.l + 0.05), Math.floor(nb.b)) || bSolid(Math.floor(nb.r - 0.05), Math.floor(nb.b)))) {
+      p.y = Math.floor(nb.b) - 0.96;
+      p.vy = 0;
+      p.ground = true;
+      BONUS.lastSafe = { x: p.x, y: p.y };
+    }
+    if (p.vy < 0 && (bSolid(Math.floor(nb.l + 0.05), Math.floor(nb.t)) || bSolid(Math.floor(nb.r - 0.05), Math.floor(nb.t)))) {
+      p.y = Math.floor(nb.t) + 1.05;
+      p.vy = 0;
+    }
+    if (p.y > BH + 1) {
+      p.x = BONUS.lastSafe.x;
+      p.y = BONUS.lastSafe.y - 0.5;
+      p.vy = 0;
+      bonusSetMsg("Whoa — bounced back to solid ground. Bonus runs don't punish!");
+    }
+    p.x = Math.max(0, Math.min(BW - 1, p.x));
+  }
+  const slashing = now < p.slashUntil;
+  for (const e of BONUS.enemies) {
+    if (!e.alive) continue;
+    e.x += e.dir * 0.0016 * dt;
+    if (Math.abs(e.x - e.baseX) > 1.6) e.dir *= -1;
+    const overlap = Math.abs(e.x - p.x) < 0.8 && Math.abs(e.y - p.y) < 0.9;
+    if (overlap && slashing && Math.sign(e.x - p.x) === p.face) {
+      e.alive = false;
+      BONUS.counts.slashed += 1;
+      bonusSetMsg("Slash! Sour sprout down. 🌿");
+      bonusSyncHud();
+    } else if (overlap && now >= p.slashUntil) {
+      p.x += (p.x < e.x ? -1.2 : 1.2);
+      p.vy = -0.25;
+      bonusSetMsg("Ouch — sprouts are spiky. Slash them first! ⚔️");
+    }
+  }
+  const cc = BONUS.cells;
+  for (const b of cc.bananas) {
+    const k = `B${b.x},${b.y}`;
+    if (!BONUS.taken.has(k) && Math.abs(b.x - p.x) < 0.75 && Math.abs(b.y - p.y) < 0.9) {
+      BONUS.taken.add(k);
+      BONUS.counts.bananas += 1;
+      bonusSyncHud();
+      const el = document.querySelector(`[data-pickup="${k}"]`);
+      if (el) el.style.display = "none";
+    }
+  }
+  for (const cItem of cc.coins) {
+    const k = `C${cItem.x},${cItem.y}`;
+    if (!BONUS.taken.has(k) && Math.abs(cItem.x - p.x) < 0.75 && Math.abs(cItem.y - p.y) < 0.9) {
+      BONUS.taken.add(k);
+      BONUS.counts.coins += 1;
+      bonusSyncHud();
+      const el = document.querySelector(`[data-pickup="${k}"]`);
+      if (el) el.style.display = "none";
+    }
+  }
+  if (BONUS.gems < BSEQUENCE.length) {
+    for (const portal of cc.portals) {
+      if (Math.abs(portal.x - p.x) < 0.6 && Math.abs(portal.y - p.y) < 0.9) {
+        const expected = BSEQUENCE[BONUS.gems];
+        if (portal.id === expected) {
+          BONUS.gems += 1;
+          bonusSetMsg(BONUS.gems >= BSEQUENCE.length ? "✨ All three gems lit — the exit is unsealed!" : `The ${PORTAL_EMOJI[portal.id]} portal hums happily. Gem ${BONUS.gems} of 3 lit!`);
+        } else {
+          if (BONUS.gems > 0) bonusSetMsg("Wrong portal — the gems go dark. The sign's tune was 🔵 🟣 🔵.");
+          else bonusSetMsg(`The ${PORTAL_EMOJI[portal.id]} portal fizzes… the tune starts with 🔵.`);
+          BONUS.gems = 0;
+        }
+        bonusSyncHud();
+        const exitEl = document.getElementById("bonus-exit");
+        if (exitEl) {
+          exitEl.style.opacity = BONUS.gems >= BSEQUENCE.length ? "" : ".5";
+          exitEl.style.filter = BONUS.gems >= BSEQUENCE.length ? "" : "grayscale(1)";
+        }
+        p.x = 33;
+        p.y = 4.5;
+        p.vy = 0;
+        break;
+      }
+    }
+  }
+  if (p.x > 52.3 && p.x < 54.5 && p.y > 3 && p.y < 5.6) {
+    if (BONUS.gems >= BSEQUENCE.length) {
+      BONUS.done = true;
+      stopBonusLoop();
+      render();
+      return;
+    }
+    bonusSetMsg("The exit is sealed with three dark gems. The chamber sign hums a tune: 🔵 🟣 🔵 — step through the portals in that order!");
+    p.x = 52.1;
+  }
+  // ---- paint ----
+  const camX = Math.max(0, Math.min(BW - BVIEW, p.x - BVIEW / 2));
+  const world = document.getElementById("bonus-world");
+  if (world) world.style.transform = `translateX(${-(camX / BW) * 100}%)`;
+  const player = document.getElementById("bonus-player");
+  if (player) {
+    player.style.left = `${(p.x / BW) * 100}%`;
+    player.style.top = `${(p.y / BH) * 100}%`;
+    const face = player.firstElementChild;
+    if (face) {
+      face.textContent = performance.now() < p.slashUntil ? "🧑‍🍳🗡️" : "🧑‍🍳";
+      face.style.transform = p.face < 0 ? "scaleX(-1)" : "";
+      face.className = performance.now() < p.slashUntil ? "ck-lunge-r" : "";
+    }
+  }
+  BONUS.enemies.forEach((e, i) => {
+    const el = document.querySelector(`[data-enemy="${i}"]`);
+    if (el) {
+      el.style.left = `${(e.x / BW) * 100}%`;
+      el.style.top = `${(e.y / BH) * 100}%`;
+      el.style.display = e.alive ? "flex" : "none";
+    }
+  });
+}
+function bonusJump(){
+  if (!BONUS) return;
+  const p = BONUS.phys;
+  if (p.ground) { p.vy = -0.55; p.ground = false; }
+}
+function bonusSlash(){
+  if (!BONUS) return;
+  BONUS.phys.slashUntil = performance.now() + 220;
+}
+function bonusHTML(){
+  const B = BONUS;
+  const c = B.counts;
+  const crumbs = c.bananas * 3 + c.coins * 5 + c.slashed * 4;
+  const tile = (x, y, inner, key, cls, extra = "", styleAdd = "") =>
+    `<span class="btile ${cls}" style="left:${(x / BW) * 100}%;top:${(y / BH) * 100}%;width:${100 / BW}%;height:${100 / BH}%${styleAdd}" ${extra}>${inner}</span>`;
+  let tiles = "";
+  BLEVEL.forEach((row, y) => row.split("").forEach((ch, x) => {
+    if (ch === "#") tiles += tile(x, y, "", `g${x}-${y}`, "bground");
+  }));
+  for (const b of B.cells.bananas) {
+    const k = `B${b.x},${b.y}`;
+    tiles += tile(b.x, b.y, `<span class="ck-bob" style="font-size:clamp(10px,2.4vw,20px)">🍌</span>`, k, "", `data-pickup="${k}"`, B.taken.has(k) ? ";display:none" : "");
+  }
+  for (const cn of B.cells.coins) {
+    const k = `C${cn.x},${cn.y}`;
+    tiles += tile(cn.x, cn.y, `<span class="ck-bob" style="font-size:clamp(10px,2.4vw,20px)">🪙</span>`, k, "", `data-pickup="${k}"`, B.taken.has(k) ? ";display:none" : "");
+  }
+  for (const portal of B.cells.portals) {
+    tiles += tile(portal.x, portal.y, `<span class="ck-portal" style="font-size:clamp(14px,3.4vw,30px)">${PORTAL_EMOJI[portal.id]}</span>`, `pt${portal.id}`, "");
+  }
+  tiles += tile(53, 4, `<span id="bonus-exit" style="font-size:clamp(16px,4vw,34px)${B.gems >= BSEQUENCE.length ? "" : ";opacity:.5;filter:grayscale(1)"}">🚪</span>`, "exit", "");
+  B.enemies.forEach((e, i) => {
+    tiles += `<span class="btile" data-enemy="${i}" style="left:${(e.x / BW) * 100}%;top:${(e.y / BH) * 100}%;width:${100 / BW}%;height:${100 / BH}%${e.alive ? "" : ";display:none"}"><span style="font-size:clamp(12px,3vw,26px)">🌱</span></span>`;
+  });
+  tiles += `<span class="btile" id="bonus-player" style="left:${(B.phys.x / BW) * 100}%;top:${(B.phys.y / BH) * 100}%;width:${100 / BW}%;height:${100 / BH}%"><span style="font-size:clamp(14px,3.6vw,30px)">🧑‍🍳</span></span>`;
+  let html = `<section aria-label="Banana Bounce bonus run" class="card">
+    <div class="battlehead">
+      <h2 class="font-display">🍌 Banana Bounce Bonus Run</h2>
+      <span class="roundpill" id="bonus-counts">🍌 ${c.bananas} · 🪙 ${c.coins} · 🌿 ${c.slashed} · = ${crumbs} crumbs banked at the exit</span>
+    </div>
+    <p class="sub" style="margin:.25rem 0 0" role="status" id="bonus-msg">${esc(B.msg)}</p>
+    <p style="font-size:.75rem;color:var(--dim);margin:.25rem 0 0">Portal chamber sign: <em>"Three portals hum a tune — 🔵 first, 🟣 second, 🔵 last. Step through in tune to light the gems."</em> Gems lit: <span id="bonus-gems">${"💎".repeat(B.gems)}${"▫️".repeat(BSEQUENCE.length - B.gems)}</span></p>
+    <div class="bonusstage" role="img" aria-label="Side-scrolling bonus stage. Use the buttons below to run, jump, and slash.">
+      <div class="bonusworld" id="bonus-world" style="width:${(BW / BVIEW) * 100}%">${tiles}</div>
+    </div>`;
+  if (B.done) {
+    html += `<div class="donebox">
+      <p class="font-display" style="margin:0;font-size:1.125rem;font-weight:700">🎉 Through the exit!</p>
+      <p style="margin:.25rem 0 0;font-size:.875rem">You gathered ${c.bananas} bananas, ${c.coins} coins, and slashed ${c.slashed} sprouts. Banking <strong>${crumbs} crumbs</strong> into the kingdom purse.</p>
+      <button type="button" class="btn btn-green" data-act="bonus-bank" style="margin-top:.75rem;min-height:2.75rem">Bank the loot and head back</button>
+    </div>`;
+  } else {
+    html += `<div class="bonuscontrols">
+      <div class="grp">
+        <button type="button" aria-label="Run left" data-hold="left">◀</button>
+        <button type="button" aria-label="Run right" data-hold="right">▶</button>
+      </div>
+      <div class="grp">
+        <button type="button" aria-label="Slash" class="slash" data-act="bonus-slash">⚔️</button>
+        <button type="button" aria-label="Jump" class="jump" data-act="bonus-jump">⬆</button>
+      </div>
+    </div>`;
+  }
+  html += `<button type="button" class="linkbtn" data-act="bonus-exit" style="margin-top:.5rem">Leave the bonus run (loot banks only at the exit)</button>`;
+  html += `</section>`;
+  return html;
+}
+function bonusAfterRender(){
+  if (!BONUS || BONUS.done) return;
+  document.querySelectorAll("[data-hold]").forEach((btn) => {
+    const dir = btn.dataset.hold;
+    const on = (e) => { e.preventDefault(); if (BONUS) BONUS.keys[dir] = true; };
+    const off = () => { if (BONUS) BONUS.keys[dir] = false; };
+    btn.addEventListener("pointerdown", on);
+    btn.addEventListener("pointerup", off);
+    btn.addEventListener("pointerleave", off);
+  });
+  if (!BONUS.raf) {
+    BONUS.last = performance.now();
+    BONUS.raf = requestAnimationFrame(bonusFrame);
+  }
+}
+function bonusAction(act){
+  if (!BONUS) return;
+  switch (act) {
+    case "bonus-slash": bonusSlash(); break;
+    case "bonus-jump": bonusJump(); break;
+    case "bonus-bank": {
+      const c = BONUS.counts;
+      const crumbs = c.bananas * 3 + c.coins * 5 + c.slashed * 4;
+      const r = { ...c, crumbs };
+      stopBonusLoop();
+      BONUS = null;
+      update((prev) => ({ ...prev, crumbs: prev.crumbs + r.crumbs, bonusRuns: prev.bonusRuns + 1 }));
+      showToast(`Bonus run banked! +${r.crumbs} crumbs from ${r.bananas} bananas, ${r.coins} coins, and ${r.slashed} slashed sprouts.`);
+      render();
+      break;
+    }
+    case "bonus-exit":
+      stopBonusLoop();
+      BONUS = null;
+      render();
+      break;
+  }
+}
+window.addEventListener("keydown", (e) => {
+  if (!BONUS || BONUS.done) return;
+  if (e.key === "ArrowLeft") BONUS.keys.left = true;
+  if (e.key === "ArrowRight") BONUS.keys.right = true;
+  if (e.key === "ArrowUp" || e.key === " ") { e.preventDefault(); bonusJump(); }
+  if (e.key.toLowerCase() === "x" || e.key.toLowerCase() === "z") bonusSlash();
+});
+window.addEventListener("keyup", (e) => {
+  if (!BONUS) return;
+  if (e.key === "ArrowLeft") BONUS.keys.left = false;
+  if (e.key === "ArrowRight") BONUS.keys.right = false;
+});
+
+// ---------- boot ---------------------------------------------------------------
+(function boot(){
+  const stored = loadStored();
+  if (stored) {
+    SAVE = normalizeSave(stored.state);
+    // Settle idle away quests once per visit, from the stored timestamp.
+    const report = claimAway({ state: SAVE, updatedAt: stored.updatedAt });
+    if (report) persist();
+  } else {
+    SAVE = freshSave();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
