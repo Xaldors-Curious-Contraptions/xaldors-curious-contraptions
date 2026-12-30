@@ -28,34 +28,49 @@
 <body>
 <div class="wrap">
   <h1>POCKET SCREENSAVERS</h1>
-  <p class="sub">A Tip-Jar Toy &middot; nine classic-style screensavers &middot; GBA-size screen, 240&times;160</p>
+  <p class="sub">A Tip-Jar Toy &middot; ten classic-style screensavers &middot; GBA-size screen, 240&times;160</p>
   <div class="stage">
     <canvas id="scr" width="240" height="160"></canvas>
   </div>
-  <p class="now">Now showing: <b id="name">Flying Toasters</b></p>
-  <p class="idle">Leave it alone and it cuts to the next one every 20 seconds &mdash; the idle cut-in.</p>
+  <p class="now">Now showing: <b id="name">3D Maze</b></p>
+  <p class="idle">Leave it alone and it cycles to the next one on its own &mdash; set the pace with the auto-cycle buttons below.</p>
   <div class="btns">
-    <button id="b0" class="active">1 &middot; Toasters</button>
-    <button id="b1">2 &middot; Mystify</button>
-    <button id="b2">3 &middot; Starfield</button>
-    <button id="b3">4 &middot; Pipes</button>
-    <button id="b4">5 &middot; DVD</button>
-    <button id="b5">6 &middot; Bubbles</button>
-    <button id="b6">7 &middot; Ribbons</button>
-    <button id="b7">8 &middot; Matrix</button>
-    <button id="b8">9 &middot; Aurora</button>
+    <button id="b0" class="active">1 &middot; 3D Maze</button>
+    <button id="b1">2 &middot; Aurora</button>
+    <button id="b2">3 &middot; Mystify</button>
+    <button id="b3">4 &middot; Starfield</button>
+    <button id="b4">5 &middot; Pipes</button>
+    <button id="b5">6 &middot; DVD</button>
+    <button id="b6">7 &middot; Bubbles</button>
+    <button id="b7">8 &middot; Ribbons</button>
+    <button id="b8">9 &middot; Matrix</button>
+    <button id="b9">10 &middot; Toasters</button>
     <button id="clockbtn">Clock</button>
+  </div>
+  <div class="btns" id="cycbar" style="margin-top:10px;">
+    <span style="align-self:center; font-size:13px; color:#a99fc4;">Auto-cycle:</span>
+    <button id="cyc_on">Cycle: On</button>
+    <button id="cyc_ms">Every: 30s</button>
   </div>
   <div class="btns" id="bgbar" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Bubbles backdrop:</span>
     <button id="bg98">98</button>
-    <button id="bgxp" class="active">XP</button>
-    <button id="bgvista">Vista</button>
+    <button id="bgxp">XP</button>
+    <button id="bgvista" class="active">Vista</button>
     <button id="bgnone">None</button>
+  </div>
+  <div class="btns" id="opt-maze" style="display:none; margin-top:10px;">
+    <span style="align-self:center; font-size:13px; color:#a99fc4;">3D Maze:</span>
+    <button id="mz_play">Play the maze</button>
   </div>
   <div class="btns" id="opt-mystify" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Mystify options:</span>
     <button id="my_style">Colors: Cycling</button>
+  </div>
+  <div class="btns" id="opt-starfield" style="display:none; margin-top:10px;">
+    <span style="align-self:center; font-size:13px; color:#a99fc4;">Starfield options:</span>
+    <button id="sf_speed">Speed: Slowest</button>
+    <button id="sf_shape">Shape: Stars</button>
   </div>
   <div class="btns" id="opt-pipes" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Pipes options:</span>
@@ -63,15 +78,22 @@
   </div>
   <div class="btns" id="opt-dvd" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">DVD options:</span>
-    <button id="dv_style">Style: Emblem</button>
+    <button id="dv_logo">Logo: DVD</button>
+    <button id="dv_grad">Gradient: Scroll</button>
   </div>
   <div class="btns" id="opt-bubbles" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Bubbles options:</span>
     <button id="bb_style">Style: Cycling</button>
+    <button id="bb_coll">Collision: On</button>
   </div>
   <div class="btns" id="opt-ribbons" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Ribbons options:</span>
     <button id="rb_style">Style: Silky</button>
+  </div>
+  <div class="btns" id="opt-matrix" style="display:none; margin-top:10px;">
+    <span style="align-self:center; font-size:13px; color:#a99fc4;">Matrix options:</span>
+    <button id="mx_color">Colors: Classic</button>
+    <button id="mx_char">Characters: Katakana</button>
   </div>
   <div class="btns" id="opt-aurora" style="display:none; margin-top:10px;">
     <span style="align-self:center; font-size:13px; color:#a99fc4;">Aurora options:</span>
@@ -88,7 +110,7 @@
       <button id="ck_sec">Seconds: Off</button>
     </div>
   </div>
-  <p class="keys">Keys: 1&ndash;9 switch &middot; N or Space = next &middot; P = previous &middot; click the screen = next &middot; B = bubbles backdrop &middot; C = clock on/off</p>
+  <p class="keys">Keys: 1&ndash;9 and 0 switch &middot; N or Space = next &middot; P = previous &middot; click the screen = next (on the maze card, click plays) &middot; B = bubbles backdrop &middot; C = clock on/off</p>
   <p class="keys">Free, always. If it made you smile, tips keep the toys coming:
     <a href="https://ko-fi.com/xsaltbath/shop" style="color:#ffd76a;">Ko-fi</a> &middot;
     <a href="https://modernized-mages.itch.io" style="color:#ffd76a;">itch.io</a></p>
@@ -104,6 +126,42 @@ ctx.imageSmoothingEnabled = false;
 /* ---------------- shared helpers ---------------- */
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+/* ---------------- 3D Maze (play card) ----------------
+   Slot 1 is the playable maze itself: this card is its poster in
+   the rotation — click the screen, press Enter, or use the Play
+   button under the stage to open maze.html and actually play. */
+var mazeCard = (function () {
+  return {
+    name: '3D Maze',
+    frame: function (t) {
+      ctx.fillStyle = '#0a0a14'; ctx.fillRect(0, 0, W, H);
+      var cx = W / 2, cy = H / 2, i;
+      var cols = ['#382a52', '#48356b', '#5a4284', '#6f56a3', '#8a6cc4'];
+      ctx.lineWidth = 2;
+      for (i = 0; i < 5; i++) {
+        ctx.strokeStyle = cols[i];
+        ctx.strokeRect(cx - 100 + i * 16, cy - 62 + i * 11, 200 - i * 32, 124 - i * 22);
+      }
+      ctx.strokeStyle = '#8a6cc4'; ctx.lineWidth = 1;
+      for (i = 0; i < 4; i++) {
+        var a = i * Math.PI / 2 + Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 10);
+        ctx.lineTo(cx + Math.cos(a) * 102, cy + Math.sin(a) * 64);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#ffd76a';
+      ctx.font = 'bold 26px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('3D MAZE', cx, cy - 15);
+      if (((t / 600) | 0) % 2 === 0) {
+        ctx.fillStyle = '#e8e2f2'; ctx.font = '11px monospace';
+        ctx.fillText('CLICK TO PLAY', cx, cy + 15);
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+  };
+})();
 
 /* ---------------- 1. Flying Toasters (homage, original art) ----------------
    V3 (GBA treatment): the user-approved low-poly winged toaster,
@@ -292,7 +350,11 @@ var mystify = (function () {
 })();
 
 /* ---------------- 3. Starfield ----------------
-   Stars streak outward from the centre, faster as they near the edges. */
+   Stars streak outward from the centre, faster as they near the
+   edges. Five speeds now, slowest the default (the old build ran
+   at 'normal'), and a shape option: boxy "windows" — literally a
+   square window outline with transparent panes inside it — in
+   place of the star streaks. */
 var starfield = (function () {
   var stars = [];
   function reset(s) {
@@ -306,81 +368,248 @@ var starfield = (function () {
     s.d = rnd(2, 120);
     stars.push(s);
   }
+  var SPEEDS = [0.35, 0.6, 1.0, 1.6, 2.4];
+  var SPEED_LABELS = ['Slowest', 'Slow', 'Normal', 'Fast', 'Fastest'];
+  var speedIdx = 0; // slowest by default
+  var shape = 'stars'; // 'stars' or 'windows'
+  function drawWindow(x, y, sz, col) {
+    // outer frame, a mullion cross, and an inset pane square —
+    // the interiors are never filled, so the panes stay transparent
+    var h = sz / 2, q = sz / 4;
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.strokeRect(x - h, y - h, sz, sz);
+    ctx.beginPath();
+    ctx.moveTo(x, y - h); ctx.lineTo(x, y + h);
+    ctx.moveTo(x - h, y); ctx.lineTo(x + h, y);
+    ctx.stroke();
+    ctx.strokeRect(x - q, y - q, sz / 2, sz / 2);
+  }
   return {
     name: 'Starfield',
+    cycleSpeed: function () { speedIdx = (speedIdx + 1) % SPEEDS.length; return SPEED_LABELS[speedIdx]; },
+    speedLabel: function () { return SPEED_LABELS[speedIdx]; },
+    cycleShape: function () { shape = (shape === 'stars') ? 'windows' : 'stars'; return shape; },
+    shapeLabel: function () { return shape === 'stars' ? 'Stars' : 'Windows'; },
     frame: function () {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-      var cx = W / 2, cy = H / 2;
+      var cx = W / 2, cy = H / 2, mult = SPEEDS[speedIdx];
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
         var px = cx + Math.cos(s.a) * s.d, py = cy + Math.sin(s.a) * s.d * 0.9;
-        s.d += (0.25 + s.d * 0.045) * s.spd;
+        s.d += (0.25 + s.d * 0.045) * s.spd * mult;
         var nx = cx + Math.cos(s.a) * s.d, ny = cy + Math.sin(s.a) * s.d * 0.9;
-        if (nx < -4 || nx > W + 4 || ny < -4 || ny > H + 4) { reset(s); continue; }
+        if (nx < -6 || nx > W + 6 || ny < -6 || ny > H + 6) { reset(s); continue; }
         var b = Math.min(255, 60 + s.d * 2.2) | 0;
-        ctx.strokeStyle = 'rgb(' + b + ',' + b + ',' + Math.min(255, b + 15) + ')';
-        ctx.lineWidth = s.d > 55 ? 2 : 1;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+        var col = 'rgb(' + b + ',' + b + ',' + Math.min(255, b + 15) + ')';
+        if (shape === 'windows') {
+          drawWindow(nx, ny, 2.5 + s.d * 0.16, col);
+        } else {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = s.d > 55 ? 2 : 1;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+        }
       }
       ctx.lineWidth = 1;
     }
   };
 })();
 
-/* ---------------- 4. 3D Pipes (homage, fake-3D shading) ----------------
-   Pipes grow cell by cell across a grid. It is flat, but it has to LOOK
-   3D: every segment is stroked with a linear gradient across its width
-   (dark edge, base, bright band, near-white specular core, dark edge)
-   so the tube reads as a round cylinder lit from the upper-left, and
-   elbows are radial-gradient spheres with a highlight spot. A soft
-   offset drop shadow under the whole network sells the depth and the
-   over/under read. All procedural vector drawing — gradients and
-   strokes only, a few KB of code, zero image assets. When the screen
-   fills, it clears and starts over. */
+/* ---------------- 4. 3D Pipes (homage, faux-3D isometric) ----------------
+   Round 3 rebuild. Rounds 1-2 grew pipes on a flat top-down grid and
+   faked depth with shading and rings; the verdict was that it still
+   read flat. So the pipes now grow in a real 3D lattice — three axes
+   per cell (x, y, z) — projected isometrically: x runs down-right at
+   30 degrees, y runs down-left at 30 degrees, z runs straight up.
+   That is the original screensaver's corner view, and it is what
+   makes the runs travel AT ANGLES across the screen instead of
+   shuffling along a flat grid.
+   Depth is then a fact of the geometry, not a paint trick: a point's
+   depth is x+y+z (the view axis). Farther segments are thinner and
+   dimmer; nearer segments are thicker with a stronger specular
+   stripe. Where two runs cross ON SCREEN (different lattice points
+   whose projections meet), the crossing is detected geometrically
+   when a segment is laid, and the over pipe cuts a small gap in the
+   under pipe and casts a soft shadow onto it before painting over —
+   so over/under reads at every crossing, in the right order.
+   Every segment is stroked with a linear gradient across its width
+   (dark edge, base, bright band, near-white specular core, dark
+   edge) so the tube reads as a round cylinder lit from above, and
+   elbows are radial-gradient spheres with a highlight spot. Pipes
+   still grow one at a time (a second may join), branch at tee
+   joints, cap off where a head boxes itself in, and the finished
+   tangle lingers before the screen clears.
+   Performance: the finished network is composited once onto an
+   offscreen canvas as it grows (new segments are painted in, and
+   the few spots where a new pipe passes UNDER an existing one are
+   repaired locally), so a frame is one blit plus the growing tips —
+   the gradient work happens per new segment, not per frame. All
+   procedural — a few KB of code, zero image assets.
+   Round 4 (reference-matching pass): the round-3 build was put
+   side-by-side with 10 screenshots of the original sspipes plus
+   frames from a 10-minute archive.org capture of the real
+   screensaver (see reference/pipes-ref-sources.md). The gaps, in
+   impact order: joints read as bead-strings (a shiny sphere with a
+   white dot at EVERY turn — the original bends the tube smoothly
+   and only bulges at tees); runs were short and the lattice floated
+   in a small centred box with black margins (the original grows
+   long runs and overflows the frame); silver/grey — one of the
+   original's commonest colours — was missing from the palette, as
+   were orange and a true teal; the specular was a hard near-white
+   core stripe (the original's highlight is a broad soft band);
+   far pipes dimmed too much (the original's depth is mostly size,
+   not darkness). Fixes below: bigger lattice that bleeds off the
+   frame, longer straight runs, elbows left as bare round-cap joins
+   (spheres survive only at tees, caps, spawns and the growing tip,
+   toned down to match the tube), an 8-colour palette with silver,
+   a softer specular band, gentler depth dimming, a pure-black
+   background, and the original's static-dissolve clear instead of
+   a hard cut. */
 var pipes = (function () {
-  var CELL = 16, COLS = (W / CELL) | 0, ROWS = (H / CELL) | 0;
+  var GX = 11, GY = 11, GZ = 5, TOTAL = GX * GY * GZ;
+  var STEP = 14, AX = STEP * 0.866, AY = STEP * 0.44, AZ = STEP;
+  var OX = W / 2, OY = 52, DMAX = (GX - 1) + (GY - 1) + (GZ - 1);
   var PAIRS = [
-    ['#e53935', '#ff8a75'], ['#ffb300', '#ffe082'], ['#43a047', '#a5d6a7'],
-    ['#1e88e5', '#90caf9'], ['#8e24aa', '#ce93d8'], ['#00acc1', '#80deea']
+    ['#d63a2f', '#ff9d8a'], ['#ef6c00', '#ffcc80'], ['#f2a81d', '#ffe082'],
+    ['#43a047', '#a5d6a7'], ['#00897b', '#80cbc4'], ['#1e88e5', '#90caf9'],
+    ['#8e24aa', '#ce93d8'], ['#9aa0a8', '#eef1f4']
   ];
-  var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  var grid, segs, joints, heads, tick, filled, holdTimer;
+  // 0:+x 1:-x 2:+y 3:-y 4:+z 5:-z — opposites are d^1
+  var DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  var cells, segs, joints, heads, tick, filled, holdTimer, stall, dissolve;
+  var net, nctx, drawnSegs, drawnJoints, netDirty;
 
-  function spawn() {
-    for (var t = 0; t < 24; t++) {
-      var x = (Math.random() * COLS) | 0, y = (Math.random() * ROWS) | 0;
-      if (!grid[y * COLS + x]) {
-        grid[y * COLS + x] = true; filled++;
-        var pr = pick(PAIRS);
-        heads.push({ x: x, y: y, dir: (Math.random() * 4) | 0, c: pr[0], h: pr[1] });
-        return;
-      }
+  function cidx(x, y, z) { return (z * GY + y) * GX + x; }
+  function cellAt(x, y, z) { return cells[cidx(x, y, z)]; }
+  function inB(x, y, z) { return x >= 0 && y >= 0 && z >= 0 && x < GX && y < GY && z < GZ; }
+  function depth(x, y, z) { return x + y + z; }
+  function proj(x, y, z) { return [OX + (x - y) * AX, OY + (x + y) * AY - z * AZ]; }
+  function radiusAt(d) { return 3.4 + 3.9 * (d / DMAX); }        // far 3.4 → near 7.3
+  function brightAt(d) { return 0.68 + 0.44 * (d / DMAX); }      // far dim → near bright
+
+  function link(x, y, z, d) {
+    var i = cidx(x, y, z), cell = cells[i];
+    if (!cell) { cell = cells[i] = { m: 0 }; filled++; }
+    cell.m |= (1 << d);
+  }
+  function segCross(p1, p2, p3, p4) {
+    // 2D segment intersection; returns {t,u} params or null. Proper
+    // crossings plus collinear overlaps (a pipe running directly
+    // behind another along the view axis projects onto its line).
+    var d1x = p2[0] - p1[0], d1y = p2[1] - p1[1];
+    var d2x = p4[0] - p3[0], d2y = p4[1] - p3[1];
+    var rx = p3[0] - p1[0], ry = p3[1] - p1[1];
+    var den = d1x * d2y - d1y * d2x;
+    if (Math.abs(den) < 1e-9) {
+      if (Math.abs(rx * d1y - ry * d1x) > 1e-6) return null; // parallel, distinct lines
+      var dd = d1x * d1x + d1y * d1y; if (!dd) return null;
+      var t3 = (rx * d1x + ry * d1y) / dd;
+      var t4 = ((p4[0] - p1[0]) * d1x + (p4[1] - p1[1]) * d1y) / dd;
+      var lo = Math.max(0, Math.min(t3, t4)), hi = Math.min(1, Math.max(t3, t4));
+      if (hi - lo < 0.15) return null; // a touch, not an overlap — draw order suffices
+      var tm = (lo + hi) / 2;
+      var px = p1[0] + d1x * tm, py = p1[1] + d1y * tm;
+      var dd2 = d2x * d2x + d2y * d2y;
+      var um = dd2 ? ((px - p3[0]) * d2x + (py - p3[1]) * d2y) / dd2 : 0.5;
+      return { t: tm, u: um };
     }
+    var t = (rx * d2y - ry * d2x) / den, u = (rx * d1y - ry * d1x) / den;
+    if (t < 0.04 || t > 0.96 || u < 0.04 || u > 0.96) return null; // endpoint joins are not crossings
+    return { t: t, u: u };
+  }
+  function addSeg(x1, y1, z1, x2, y2, z2, c, h) {
+    var s = { x1: x1, y1: y1, z1: z1, x2: x2, y2: y2, z2: z2, c: c, h: h,
+              d0: depth(x1, y1, z1), d1: depth(x2, y2, z2), cross: [] };
+    s.dm = (s.d0 + s.d1) / 2;
+    var p1 = proj(x1, y1, z1), p2 = proj(x2, y2, z2);
+    for (var i = 0; i < segs.length; i++) {
+      var o = segs[i];
+      var hit = segCross(p1, p2, proj(o.x1, o.y1, o.z1), proj(o.x2, o.y2, o.z2));
+      if (!hit) continue;
+      var dNew = s.d0 + (s.d1 - s.d0) * hit.t;
+      var dOld = o.d0 + (o.d1 - o.d0) * hit.u;
+      var over = dNew >= dOld; // nearer at the crossing point passes over
+      var px = p1[0] + (p2[0] - p1[0]) * hit.t, py = p1[1] + (p2[1] - p1[1]) * hit.t;
+      var e1 = { t: hit.t, x: px, y: py, over: over, o: o };
+      var e2 = { t: hit.u, x: px, y: py, over: !over, o: s };
+      e1.pair = e2; e2.pair = e1;
+      s.cross.push(e1);
+      o.cross.push(e2);
+    }
+    segs.push(s);
+    for (var d = 0; d < 6; d++) {
+      if (x1 + DIRS[d][0] === x2 && y1 + DIRS[d][1] === y2 && z1 + DIRS[d][2] === z2) link(x1, y1, z1, d);
+      if (x2 + DIRS[d][0] === x1 && y2 + DIRS[d][1] === y1 && z2 + DIRS[d][2] === z1) link(x2, y2, z2, d);
+    }
+  }
+  function canMove(x, y, z, dir) {
+    for (var d = 0; d < 6; d++) {
+      if (d === (dir ^ 1)) continue;
+      var nx = x + DIRS[d][0], ny = y + DIRS[d][1], nz = z + DIRS[d][2];
+      if (inB(nx, ny, nz) && !cellAt(nx, ny, nz)) return true;
+    }
+    return false;
+  }
+  function spawn() {
+    for (var t = 0; t < 32; t++) {
+      var x = (Math.random() * GX) | 0, y = (Math.random() * GY) | 0, z = (Math.random() * GZ) | 0;
+      if (cellAt(x, y, z)) continue;
+      var dir = (Math.random() * 6) | 0;
+      if (!canMove(x, y, z, dir)) continue;
+      cells[cidx(x, y, z)] = { m: 0 }; filled++;
+      var pr = pick(PAIRS);
+      heads.push({ x: x, y: y, z: z, dir: dir, c: pr[0], h: pr[1], age: 0 });
+      joints.push({ x: x, y: y, z: z, c: pr[0], h: pr[1], k: 1 });
+      return true;
+    }
+    return false;
   }
   function reset() {
-    grid = []; segs = []; joints = []; heads = [];
-    for (var i = 0; i < COLS * ROWS; i++) grid.push(false);
-    filled = 0; tick = 0; holdTimer = 0;
-    spawn(); spawn(); spawn();
+    cells = []; segs = []; joints = []; heads = [];
+    for (var i = 0; i < TOTAL; i++) cells.push(null);
+    filled = 0; tick = 0; holdTimer = 0; stall = 0; dissolve = 0;
+    drawnSegs = 0; drawnJoints = 0; netDirty = true;
+    spawn(); // the classic starts with a single pipe; a second may join
+  }
+  function tryBranch(x, y, z, p) {
+    // tee: the cell the head just left must be a clean straight run
+    var cell = cellAt(x, y, z);
+    if (!cell || cell.m !== ((1 << p.dir) | (1 << (p.dir ^ 1)))) return;
+    var perp = [];
+    for (var d = 0; d < 6; d++) if (d !== p.dir && d !== (p.dir ^ 1)) perp.push(d);
+    while (perp.length) {
+      var i = (Math.random() * perp.length) | 0, dd = perp.splice(i, 1)[0];
+      var nx = x + DIRS[dd][0], ny = y + DIRS[dd][1], nz = z + DIRS[dd][2];
+      if (!inB(nx, ny, nz) || cellAt(nx, ny, nz)) continue;
+      addSeg(x, y, z, nx, ny, nz, p.c, p.h);
+      joints.push({ x: x, y: y, z: z, c: p.c, h: p.h, k: 1.1 }); // tee coupling, slight bulge
+      heads.push({ x: nx, y: ny, z: nz, dir: dd, c: p.c, h: p.h, age: 0 });
+      return;
+    }
   }
   function grow(p) {
-    var opts = [];
-    for (var d = 0; d < 4; d++) {
+    var opts = [], d, nx, ny, nz;
+    for (d = 0; d < 6; d++) {
       if (d === (p.dir ^ 1)) continue; // never reverse back down the pipe
-      var nx = p.x + DIRS[d][0], ny = p.y + DIRS[d][1];
-      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-      if (grid[ny * COLS + nx]) continue;
-      opts.push(d);
+      nx = p.x + DIRS[d][0]; ny = p.y + DIRS[d][1]; nz = p.z + DIRS[d][2];
+      if (inB(nx, ny, nz) && !cellAt(nx, ny, nz)) opts.push(d);
     }
-    if (!opts.length) return false;
+    if (!opts.length) { // boxed in: cap the end and stop
+      joints.push({ x: p.x, y: p.y, z: p.z, c: p.c, h: p.h, k: 0.92 });
+      return false;
+    }
     var nd;
-    if (opts.indexOf(p.dir) >= 0 && Math.random() < 0.68) nd = p.dir;
+    if (opts.indexOf(p.dir) >= 0 && Math.random() < 0.78) nd = p.dir; // long runs, like the original
     else nd = pick(opts);
-    if (nd !== p.dir) joints.push({ x: p.x, y: p.y, c: p.c, h: p.h });
-    var ox = p.x, oy = p.y;
-    p.x += DIRS[nd][0]; p.y += DIRS[nd][1]; p.dir = nd;
-    grid[p.y * COLS + p.x] = true; filled++;
-    segs.push({ x1: ox, y1: oy, x2: p.x, y2: p.y, c: p.c, h: p.h });
+    var ox = p.x, oy = p.y, oz = p.z;
+    nx = ox + DIRS[nd][0]; ny = oy + DIRS[nd][1]; nz = oz + DIRS[nd][2];
+    // a plain turn gets NO joint: the two segments' round caps meet
+    // in a tight elbow, the way the original bends the tube. (The
+    // earlier rounds put a sphere here — that was the bead-string.)
+    if (nd !== p.dir) { /* elbow: nothing to add */ }
+    p.x = nx; p.y = ny; p.z = nz; p.dir = nd;
+    addSeg(ox, oy, oz, nx, ny, nz, p.c, p.h);
+    p.age++;
+    if (nd === p.dir && heads.length < 3 && Math.random() < 0.05) tryBranch(ox, oy, oz, p);
     return true;
   }
   function shade(hex, f) { // scale an #rrggbb colour toward black
@@ -398,112 +627,220 @@ var pipes = (function () {
     var bl = (ab + ((b & 255) - ab) * t) | 0;
     return 'rgb(' + r + ',' + g + ',' + bl + ')';
   }
-  function drawSeg(s) {
-    var x1 = s.x1 * CELL + CELL / 2, y1 = s.y1 * CELL + CELL / 2;
-    var x2 = s.x2 * CELL + CELL / 2, y2 = s.y2 * CELL + CELL / 2;
+  function perpOf(x1, y1, x2, y2) { // unit perpendicular, flipped so the lit side faces up
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
     var px = -dy / len, py = dx / len;
-    if (px + py > 0) { px = -px; py = -py; } // light comes from the upper-left
-    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, R = 5.6;
-    var g = ctx.createLinearGradient(cx - px * R, cy - py * R, cx + px * R, cy + py * R);
-    g.addColorStop(0.00, shade(s.c, 0.30));
-    g.addColorStop(0.20, shade(s.c, 0.60));
-    g.addColorStop(0.40, s.c);
-    g.addColorStop(0.58, s.h);
-    g.addColorStop(0.72, mixC(s.h, '#ffffff', 0.55)); // specular core
-    g.addColorStop(0.86, mixC(s.h, s.c, 0.45));
-    g.addColorStop(1.00, shade(s.c, 0.45));
-    ctx.strokeStyle = g; ctx.lineWidth = 11; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (px + py > 0) { px = -px; py = -py; }
+    return [px, py];
   }
-  function drawBall(x, y, r, c, h) {
-    var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.1, x, y, r * 1.05);
-    g.addColorStop(0, mixC(h, '#ffffff', 0.65));
-    g.addColorStop(0.30, h);
-    g.addColorStop(0.65, c);
-    g.addColorStop(1.00, shade(c, 0.32));
+  function tubeStops(g, c, h, bf, t) {
+    // the tube's light wrap, shared by segments and joints so a bend
+    // shades exactly like the tube it connects: dark rim, base, a
+    // broad soft highlight band (the original has no hard white core
+    // stripe), then down to the far dark rim
+    g.addColorStop(0.00, shade(c, 0.16 * bf));
+    g.addColorStop(0.16, shade(c, 0.48 * bf));
+    g.addColorStop(0.38, shade(c, bf));
+    g.addColorStop(0.52, shade(h, bf));
+    g.addColorStop(0.64, shade(mixC(h, '#ffffff', 0.30 + 0.30 * t), bf)); // specular, stronger when near
+    g.addColorStop(0.78, shade(mixC(h, c, 0.30), bf));
+    g.addColorStop(0.90, shade(c, 0.52 * bf));
+    g.addColorStop(1.00, shade(c, 0.22 * bf));
+  }
+  function drawSeg(s) {
+    var a = proj(s.x1, s.y1, s.z1), b = proj(s.x2, s.y2, s.z2);
+    var pp = perpOf(a[0], a[1], b[0], b[1]);
+    var cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    var R = radiusAt(s.dm), bf = brightAt(s.dm), t = s.dm / DMAX;
+    var g = ctx.createLinearGradient(cx - pp[0] * R, cy - pp[1] * R, cx + pp[0] * R, cy + pp[1] * R);
+    tubeStops(g, s.c, s.h, bf, t);
+    ctx.strokeStyle = g; ctx.lineWidth = R * 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  function drawSegFlat(s) {
+    var a = proj(s.x1, s.y1, s.z1), b = proj(s.x2, s.y2, s.z2);
+    var pp = perpOf(a[0], a[1], b[0], b[1]);
+    var R = radiusAt(s.dm), bf = 0.7 + 0.45 * (s.dm / DMAX);
+    ctx.strokeStyle = shade(s.c, bf); ctx.lineWidth = R * 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = shade(s.h, bf); ctx.lineWidth = Math.max(1.2, R * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(a[0] + pp[0] * R * 0.38, a[1] + pp[1] * R * 0.38);
+    ctx.lineTo(b[0] + pp[0] * R * 0.38, b[1] + pp[1] * R * 0.38);
+    ctx.stroke();
+  }
+  function drawSegLike(s) { if (style === 'flat') drawSegFlat(s); else drawSeg(s); }
+  function drawBall(j) {
+    // balls survive only where the original has them: tee couplings,
+    // end caps, spawn points, and the growing tip (the capture shows
+    // a small rounded ball on the tip). Toned to match the tube —
+    // soft highlight patch, no white dot, no halo, no oversize.
+    var p = proj(j.x, j.y, j.z), d = depth(j.x, j.y, j.z);
+    var r = radiusAt(d) * j.k, bf = brightAt(d);
+    var g = ctx.createRadialGradient(p[0] - r * 0.38, p[1] - r * 0.42, r * 0.1, p[0], p[1], r * 1.05);
+    g.addColorStop(0, shade(mixC(j.h, '#ffffff', 0.35), bf));
+    g.addColorStop(0.35, shade(j.h, bf));
+    g.addColorStop(0.70, shade(j.c, bf));
+    g.addColorStop(1.00, shade(j.c, 0.32 * bf));
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath(); ctx.arc(x - r * 0.38, y - r * 0.42, Math.max(0.8, r * 0.16), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
   }
-  var style = 'shaded'; // 'shaded' (default, fake-3D) or 'flat' (classic two-tone)
+  function drawBallFlat(j) {
+    var p = proj(j.x, j.y, j.z), d = depth(j.x, j.y, j.z);
+    var r = radiusAt(d) * j.k, bf = 0.7 + 0.45 * (d / DMAX);
+    ctx.fillStyle = shade(j.c, bf);
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade(j.h, bf);
+    ctx.beginPath(); ctx.arc(p[0] - r * 0.3, p[1] - r * 0.34, Math.max(1, r * 0.36), 0, Math.PI * 2); ctx.fill();
+  }
+  function drawBallLike(j) { if (style === 'flat') drawBallFlat(j); else drawBall(j); }
+  function drawCrossCue(s, cr) {
+    // one OVER crossing for segment s: cut a clean gap in the under
+    // pipe and drop a soft shadow onto it; s itself paints over the
+    // middle right after — physical height, read at a glance
+    var R = radiusAt(s.d0 + (s.d1 - s.d0) * cr.t);
+    ctx.fillStyle = '#000000';
+    ctx.beginPath(); ctx.arc(cr.x, cr.y, R + 1.6, 0, Math.PI * 2); ctx.fill();
+    if (style !== 'flat') {
+      var g = ctx.createRadialGradient(cr.x + 2.5, cr.y + 3.5, 0.5, cr.x + 2.5, cr.y + 3.5, R + 3);
+      g.addColorStop(0, 'rgba(0,0,0,0.42)');
+      g.addColorStop(0.7, 'rgba(0,0,0,0.20)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cr.x + 2.5, cr.y + 3.5, R + 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function shadowSeg(s) {
+    var a = proj(s.x1, s.y1, s.z1), b = proj(s.x2, s.y2, s.z2);
+    ctx.strokeStyle = 'rgba(0,0,0,0.30)'; ctx.lineWidth = radiusAt(s.dm) * 2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a[0] + 2.5, a[1] + 3.5); ctx.lineTo(b[0] + 2.5, b[1] + 3.5);
+    ctx.stroke();
+  }
+  function shadowBall(j) {
+    var p = proj(j.x, j.y, j.z);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath(); ctx.arc(p[0] + 2.5, p[1] + 3.5, radiusAt(depth(j.x, j.y, j.z)) * 1.05 * j.k, 0, Math.PI * 2); ctx.fill();
+  }
+  function paintAll() {
+    // full network paint onto the current ctx: shadows first, then
+    // every item far-to-near, each over-crossing cued before its tube
+    var i, s, j;
+    var items = [];
+    for (i = 0; i < segs.length; i++) items.push({ d: segs[i].dm, s: segs[i] });
+    for (i = 0; i < joints.length; i++) { j = joints[i]; items.push({ d: depth(j.x, j.y, j.z), j: j }); }
+    items.sort(function (a, b) { return a.d - b.d; });
+    ctx.lineCap = 'round';
+    if (style !== 'flat') {
+      for (i = 0; i < segs.length; i++) shadowSeg(segs[i]);
+      for (i = 0; i < joints.length; i++) shadowBall(joints[i]);
+    }
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.s) {
+        for (var k = 0; k < it.s.cross.length; k++) if (it.s.cross[k].over) drawCrossCue(it.s, it.s.cross[k]);
+        drawSegLike(it.s);
+      } else drawBallLike(it.j);
+    }
+  }
+  function compositeNew() {
+    // paint only what grew since the last frame into the net canvas:
+    // new shadows, new segments (with their over-crossing cues), a
+    // local repair wherever a new segment passes UNDER an older one
+    // (re-cue and re-stroke the over segment, clipped to a disc
+    // around the crossing), then the new joint balls on top
+    var save = ctx; ctx = nctx;
+    var i, s, k, cr;
+    if (style !== 'flat') {
+      for (i = drawnSegs; i < segs.length; i++) shadowSeg(segs[i]);
+      for (i = drawnJoints; i < joints.length; i++) shadowBall(joints[i]);
+    }
+    for (i = drawnSegs; i < segs.length; i++) {
+      s = segs[i];
+      for (k = 0; k < s.cross.length; k++) if (s.cross[k].over) drawCrossCue(s, s.cross[k]);
+      drawSegLike(s);
+      for (k = 0; k < s.cross.length; k++) {
+        cr = s.cross[k];
+        if (cr.over) continue;
+        var o = cr.o, oe = cr.pair;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, radiusAt(o.d0 + (o.d1 - o.d0) * oe.t) + 9, 0, Math.PI * 2);
+        ctx.clip();
+        drawCrossCue(o, oe);
+        drawSegLike(o);
+        ctx.restore();
+      }
+    }
+    for (i = drawnJoints; i < joints.length; i++) drawBallLike(joints[i]);
+    drawnSegs = segs.length; drawnJoints = joints.length;
+    ctx = save;
+  }
+  function ensureNet() {
+    if (net) return;
+    net = document.createElement('canvas');
+    net.width = W; net.height = H;
+    nctx = net.getContext('2d');
+  }
+  var style = 'shaded'; // 'shaded' (default, faux-3D) or 'flat' (classic two-tone)
   reset();
   return {
     name: '3D Pipes',
     style: function () { return style; },
-    cycleStyle: function () { style = (style === 'shaded') ? 'flat' : 'shaded'; return style; },
+    cycleStyle: function () { style = (style === 'shaded') ? 'flat' : 'shaded'; netDirty = true; return style; },
     frame: function () {
-      ctx.fillStyle = '#07070c'; ctx.fillRect(0, 0, W, H);
       tick++;
-      if (tick % 8 === 0) { // default speed slowed ~25% (was every 6 frames)
-        if (filled > COLS * ROWS * 0.82 || heads.length === 0) {
-          holdTimer++;
-          if (holdTimer > 14) reset();
-        } else {
-          holdTimer = 0;
+      var full = filled > TOTAL * 0.62 || stall > 40;
+      if (full) {
+        holdTimer++;
+        if (holdTimer > 55) {
+          // the original does not cut to black: it lingers, then the
+          // tangle dissolves into static (seen frame-by-frame in the
+          // archive.org capture) — punch an accelerating scatter of
+          // background holes into the composited net, then restart
+          dissolve++;
+          ensureNet();
+          var holes = 90 + dissolve * 55, hh, hx, hy, hs;
+          nctx.fillStyle = '#000000';
+          for (hh = 0; hh < holes; hh++) {
+            hx = (Math.random() * W) | 0; hy = (Math.random() * H) | 0;
+            hs = Math.random() < 0.3 ? 2 : 1;
+            nctx.fillRect(hx, hy, hs, hs);
+          }
+          if (dissolve > 42) reset();
+        }
+      } else {
+        holdTimer = 0;
+        if (tick % 6 === 0) {
           heads = heads.filter(grow);
-          if (heads.length < 3 && Math.random() < 0.4) spawn();
-          if (heads.length === 0) spawn();
+          if (heads.length < 2 && Math.random() < 0.22) spawn();
+          if (heads.length === 0) { if (!spawn()) stall++; else stall = 0; }
+          else stall = 0;
         }
       }
-      var i, s, j, p;
-      if (style === 'flat') { // classic two-tone: body stroke + one offset highlight
-        ctx.lineCap = 'round';
-        for (i = 0; i < segs.length; i++) {
-          s = segs[i];
-          ctx.strokeStyle = s.c; ctx.lineWidth = 10;
-          ctx.beginPath();
-          ctx.moveTo(s.x1 * CELL + CELL / 2, s.y1 * CELL + CELL / 2);
-          ctx.lineTo(s.x2 * CELL + CELL / 2, s.y2 * CELL + CELL / 2);
-          ctx.stroke();
-        }
-        for (i = 0; i < segs.length; i++) {
-          s = segs[i];
-          ctx.strokeStyle = s.h; ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(s.x1 * CELL + CELL / 2 - 2, s.y1 * CELL + CELL / 2 - 2);
-          ctx.lineTo(s.x2 * CELL + CELL / 2 - 2, s.y2 * CELL + CELL / 2 - 2);
-          ctx.stroke();
-        }
-        for (i = 0; i < joints.length; i++) {
-          j = joints[i];
-          ctx.fillStyle = j.c;
-          ctx.beginPath(); ctx.arc(j.x * CELL + CELL / 2, j.y * CELL + CELL / 2, 5.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = j.h;
-          ctx.beginPath(); ctx.arc(j.x * CELL + CELL / 2 - 1.5, j.y * CELL + CELL / 2 - 1.5, 2, 0, Math.PI * 2); ctx.fill();
-        }
-        for (i = 0; i < heads.length; i++) {
-          p = heads[i];
-          ctx.fillStyle = p.h;
-          ctx.beginPath(); ctx.arc(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, 3, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.lineWidth = 1;
-        return;
+      ensureNet();
+      if (netDirty) {
+        var save = ctx; ctx = nctx;
+        nctx.fillStyle = '#000000'; nctx.fillRect(0, 0, W, H);
+        paintAll();
+        drawnSegs = segs.length; drawnJoints = joints.length;
+        ctx = save;
+        netDirty = false;
+      } else if (drawnSegs < segs.length || drawnJoints < joints.length) {
+        compositeNew();
       }
-      // soft drop shadows first, offset down-right: the depth cue
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 11;
-      for (i = 0; i < segs.length; i++) {
-        s = segs[i];
-        ctx.beginPath();
-        ctx.moveTo(s.x1 * CELL + CELL / 2 + 2.5, s.y1 * CELL + CELL / 2 + 3.5);
-        ctx.lineTo(s.x2 * CELL + CELL / 2 + 2.5, s.y2 * CELL + CELL / 2 + 3.5);
-        ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(0,0,0,0.32)';
-      for (i = 0; i < joints.length; i++) {
-        j = joints[i];
-        ctx.beginPath(); ctx.arc(j.x * CELL + CELL / 2 + 2.5, j.y * CELL + CELL / 2 + 3.5, 5.6, 0, Math.PI * 2); ctx.fill();
-      }
-      for (i = 0; i < segs.length; i++) drawSeg(segs[i]); // gradient-shaded tubes
-      for (i = 0; i < joints.length; i++) { // elbow spheres with highlight spot
-        j = joints[i];
-        drawBall(j.x * CELL + CELL / 2, j.y * CELL + CELL / 2, 5.8, j.c, j.h);
-      }
-      for (i = 0; i < heads.length; i++) { // shiny growing tips
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(net, 0, 0);
+      var i, p;
+      for (i = 0; i < heads.length && !dissolve; i++) { // shiny growing tips, live over the net
         p = heads[i];
-        drawBall(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, 3.4, p.c, p.h);
+        var hp = proj(p.x, p.y, p.z), hd = depth(p.x, p.y, p.z);
+        if (style === 'flat') {
+          ctx.fillStyle = shade(p.h, 0.7 + 0.45 * (hd / DMAX));
+          ctx.beginPath(); ctx.arc(hp[0], hp[1], radiusAt(hd) * 0.62, 0, Math.PI * 2); ctx.fill();
+        } else {
+          drawBall({ x: p.x, y: p.y, z: p.z, c: p.c, h: p.h, k: 0.62 });
+        }
       }
       ctx.lineWidth = 1;
     }
@@ -511,34 +848,43 @@ var pipes = (function () {
 })();
 
 /* ---------------- 5. Bouncing DVD (homage, close to the original) ----------------
-   The bouncing mark drawn to closely evoke the classic DVD emblem:
-   bold italic "DVD" lettering with the elliptical disc swoosh swept
-   underneath it, letters sitting on top of the disc, in the original's
-   wide proportions. Drawn live with canvas text + an ellipse — no
-   image assets. Changes colour on every wall hit, and the bounce is
-   corner-seeking: when the two wall arrivals nearly line up, the speed
-   is nudged so they land together — a perfect corner hit, which
-   flashes white and ticks the corner counter. */
+   The bouncing mark, now with a wardrobe. Twelve logos — the DVD
+   emblem plus parody marks for front ends, OSs and consoles —
+   each with its own symbol underneath where the DVD disc used to
+   sit. Six gradient treatments: Scroll (the default, a scrolling
+   red → purple → violet → indigo → blue, so the slot advertises
+   that it has options), Classic (a solid colour that changes on
+   every wall hit, the original behaviour), Rainbow (continuous
+   hue rotation), Sunset, Ocean and Terminal (scrolling sets).
+   The default speed is slower than the old build. Still
+   corner-seeking: when the two wall arrivals nearly line up, the
+   speed is nudged so they land together — a perfect corner hit,
+   which flashes white and ticks the corner counter. All drawn
+   live with canvas shapes and text — no image assets. */
 var dvd = (function () {
-  var PW = 58, PH = 34;
+  var PW = 68, PH = 40;
+  var x = 26, y = 20, vx = 0.72, vy = 0.5, ci = 3, flash = 0, corners = 0;
   var PALETTE = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ff9800', '#f4f6ff'];
-  var x = 30, y = 24, vx = 1.15, vy = 0.8, ci = 3, flash = 0, corners = 0;
-  function drawMark(cx, cy, col) {
-    // the disc: a flat ellipse swept under the letters, centre hole punched out
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.ellipse(cx, cy + 9, 25, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.ellipse(cx, cy + 9, 5.5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
-    // sheen along the disc's top edge
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(cx, cy + 9, 25, 6.5, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-    // the lettering, on top of the disc like the original
-    ctx.fillStyle = col;
-    ctx.font = 'italic bold 20px Arial, Helvetica, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('DVD', cx, cy - 3);
+  var GRADS = [['scroll', 'Scroll'], ['classic', 'Classic'], ['rainbow', 'Rainbow'],
+               ['sunset', 'Sunset'], ['ocean', 'Ocean'], ['terminal', 'Terminal']];
+  var gradIdx = 0; // Scroll by default
+  var SCROLLS = {
+    scroll:   ['#ff2a2a', '#a64dff', '#7d3ff2', '#4b0082', '#2a4bff'],
+    sunset:   ['#ff9a3c', '#ff5e7a', '#c642ff'],
+    ocean:    ['#19d3c5', '#2a9df4', '#2743c7', '#7a2ae0'],
+    terminal: ['#0f5f2a', '#18e05f', '#baffd0', '#18e05f']
+  };
+  function fillFor(cx, t) {
+    if (flash > 0) return '#ffffff';
+    var mode = GRADS[gradIdx][0];
+    if (mode === 'classic') return PALETTE[ci];
+    if (mode === 'rainbow') return 'hsl(' + ((t / 24) % 360) + ',95%,62%)';
+    var stops = SCROLLS[mode], P = 110, ph = (t / 28) % P;
+    var g = ctx.createLinearGradient(cx - PW / 2 - ph, 0, cx - PW / 2 - ph + P, 0);
+    for (var i = 0; i <= stops.length; i++)
+      g.addColorStop(i / stops.length, stops[i % stops.length]);
+    return g;
   }
-  var style = 'emblem'; // 'emblem' (default) or 'plaque' (the earlier demo look)
   function rr(px, py, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(px + r, py);
@@ -552,19 +898,127 @@ var dvd = (function () {
     ctx.quadraticCurveTo(px, py, px + r, py);
     ctx.closePath();
   }
-  function drawPlaque(px, py, col) {
-    rr(px, py, PW, PH, 7);
-    ctx.fillStyle = col; ctx.fill();
-    ctx.fillStyle = '#101018';
-    ctx.font = 'bold 17px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('DVD', px + PW / 2, py + PH / 2 - 3);
-    ctx.strokeStyle = '#101018'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(px + 12, py + PH - 9);
-    ctx.quadraticCurveTo(px + PW / 2, py + PH - 4, px + PW - 12, py + PH - 9);
-    ctx.stroke();
-    ctx.lineWidth = 1;
+  /* ---- the symbols that sit underneath, one per logo ---- */
+  function symDVD(cx, cy, f) {
+    ctx.fillStyle = f;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 25, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 5.5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 25, 6.5, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
   }
+  function symBars(cx, cy, f) { // MIN UI: a three-bar menu mark
+    ctx.fillStyle = f;
+    for (var i = 0; i < 3; i++) ctx.fillRect(cx - 13, cy - 5 + i * 5, 26, 2.6);
+  }
+  function symPorthole(cx, cy, f) { // PM: a porthole ring with bolts
+    ctx.strokeStyle = f; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = f;
+    for (var i = 0; i < 4; i++) {
+      var a = i * Math.PI / 2 + Math.PI / 4;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 7.5, cy + Math.sin(a) * 7.5, 1.1, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function symRacetrack(cx, cy, f) { // Nintenbo: the racetrack oval
+    ctx.strokeStyle = f; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 19, 8, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  function symShapes(cx, cy, f) { // the PS opener, slightly varied: four shapes in a row
+    ctx.strokeStyle = f; ctx.lineWidth = 1.6;
+    var s = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 25, cy + s); ctx.lineTo(cx - 20, cy - s); ctx.lineTo(cx - 15, cy + s);
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - 7, cy, s, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + 1.5, cy - s); ctx.lineTo(cx + 9.5, cy + s);
+    ctx.moveTo(cx + 9.5, cy - s); ctx.lineTo(cx + 1.5, cy + s); ctx.stroke();
+    ctx.strokeRect(cx + 15, cy - s, s * 2, s * 2);
+  }
+  function symPlanet(cx, cy, f) { // SEQA: a planet with a ring
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.32);
+    ctx.strokeStyle = f; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = f;
+    ctx.beginPath(); ctx.arc(cx, cy, 5.6, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.32);
+    ctx.strokeStyle = f; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 4, 0, 0, Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+  function symCassette(cx, cy, f) { // Soony: a cassette rectangle with a play triangle
+    ctx.strokeStyle = f; ctx.lineWidth = 2;
+    rr(cx - 15, cy - 6, 30, 12, 2); ctx.stroke();
+    ctx.fillStyle = f;
+    ctx.beginPath();
+    ctx.moveTo(cx - 2.5, cy - 3.4); ctx.lineTo(cx - 2.5, cy + 3.4); ctx.lineTo(cx + 3.5, cy);
+    ctx.closePath(); ctx.fill();
+  }
+  function symStar(cx, cy, f) { // ES: a star
+    ctx.fillStyle = f;
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = (i % 2 === 0) ? 8 : 3.4, a = -Math.PI / 2 + i * Math.PI / 5;
+      var px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  var INVADER = ['00100000100', '00010001000', '00111111100', '01101110110',
+                 '11111111111', '10111111101', '10100000101', '00011011000'];
+  function symInvader(cx, cy, f) { // RetroArch: the invader glyph
+    ctx.fillStyle = f;
+    var cell = 1.9, w = 11 * cell, h = 8 * cell;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 11; c++)
+      if (INVADER[r][c] === '1') ctx.fillRect(cx - w / 2 + c * cell, cy - h / 2 + r * cell, cell, cell);
+  }
+  function symOnion(cx, cy, f) { // OnionOS: concentric rings
+    ctx.strokeStyle = f; ctx.lineWidth = 1.6;
+    for (var r = 3; r <= 9; r += 3) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  function symBat(cx, cy, f) { // Batocera: a bat silhouette
+    ctx.fillStyle = f;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 4);
+    ctx.quadraticCurveTo(cx + 2, cy - 1, cx + 5, cy - 3);
+    ctx.quadraticCurveTo(cx + 9, cy - 6, cx + 13, cy - 2);
+    ctx.quadraticCurveTo(cx + 10, cy + 1, cx + 11, cy + 4);
+    ctx.quadraticCurveTo(cx + 7, cy + 2, cx + 5, cy + 5);
+    ctx.quadraticCurveTo(cx + 2, cy + 3, cx, cy + 6);
+    ctx.quadraticCurveTo(cx - 2, cy + 3, cx - 5, cy + 5);
+    ctx.quadraticCurveTo(cx - 7, cy + 2, cx - 11, cy + 4);
+    ctx.quadraticCurveTo(cx - 10, cy + 1, cx - 13, cy - 2);
+    ctx.quadraticCurveTo(cx - 9, cy - 6, cx - 5, cy - 3);
+    ctx.quadraticCurveTo(cx - 2, cy - 1, cx, cy - 4);
+    ctx.fill();
+  }
+  function symSteam(cx, cy, f) { // Steam: circle and piston arm, simplified
+    ctx.strokeStyle = f; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(cx + 3, cy - 1, 7.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - 9, cy + 5); ctx.lineTo(cx - 1, cy + 1); ctx.stroke();
+    ctx.fillStyle = f;
+    ctx.beginPath(); ctx.arc(cx - 10, cy + 6, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  var VARIANTS = [
+    { id: 'dvd',       label: 'DVD',       text: 'DVD',       sym: symDVD },
+    { id: 'minui',     label: 'MIN UI',    text: 'MIN UI',    sym: symBars },
+    { id: 'pm',        label: 'PM',        text: 'PM',        sym: symPorthole },
+    { id: 'nintenbo',  label: 'Nintenbo',  text: 'Nintenbo',  sym: symRacetrack },
+    { id: 'ps',        label: 'PS opener', text: 'PS',        sym: symShapes },
+    { id: 'seqa',      label: 'SEQA',      text: 'SEQA',      sym: symPlanet },
+    { id: 'soony',     label: 'Soony',     text: 'Soony',     sym: symCassette },
+    { id: 'es',        label: 'ES',        text: 'ES',        sym: symStar },
+    { id: 'retroarch', label: 'RetroArch', text: 'RetroArch', sym: symInvader },
+    { id: 'onion',     label: 'OnionOS',   text: 'OnionOS',   sym: symOnion },
+    { id: 'batocera',  label: 'Batocera',  text: 'Batocera',  sym: symBat },
+    { id: 'steam',     label: 'Steam',     text: 'Steam',     sym: symSteam }
+  ];
+  var varIdx = 0; // DVD by default
   function recolor() {
     var n;
     do { n = (Math.random() * PALETTE.length) | 0; } while (n === ci);
@@ -572,9 +1026,11 @@ var dvd = (function () {
   }
   return {
     name: 'Bouncing DVD',
-    style: function () { return style; },
-    cycleStyle: function () { style = (style === 'emblem') ? 'plaque' : 'emblem'; return style; },
-    frame: function () {
+    cycleLogo: function () { varIdx = (varIdx + 1) % VARIANTS.length; return VARIANTS[varIdx].label; },
+    logoLabel: function () { return VARIANTS[varIdx].label; },
+    cycleGrad: function () { gradIdx = (gradIdx + 1) % GRADS.length; return GRADS[gradIdx][1]; },
+    gradLabel: function () { return GRADS[gradIdx][1]; },
+    frame: function (t) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       x += vx; y += vy;
       var hitX = false, hitY = false;
@@ -592,13 +1048,19 @@ var dvd = (function () {
         if (Math.abs(tx - ty) < 26 && tx > 1) {
           var dy = vy > 0 ? (H - PH - y) : y;
           var nv = dy / tx;
-          if (nv > 0.35 && nv < 2.4) vy = vy > 0 ? nv : -nv;
+          if (nv > 0.2 && nv < 1.7) vy = vy > 0 ? nv : -nv;
         }
       }
-      var col = flash > 0 ? '#ffffff' : PALETTE[ci];
+      var cx = x + PW / 2, cy = y + PH / 2;
+      var fill = fillFor(cx, t || 0);
       if (flash > 0) flash--;
-      if (style === 'plaque') drawPlaque(x, y, col);
-      else drawMark(x + PW / 2, y + PH / 2, col);
+      var v = VARIANTS[varIdx];
+      ctx.fillStyle = fill;
+      var fs = v.text.length <= 2 ? 20 : v.text.length <= 4 ? 18 : v.text.length <= 7 ? 14 : 11.5;
+      ctx.font = 'italic bold ' + fs + 'px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(v.text, cx, cy - 6);
+      v.sym(cx, cy + 10, fill);
       ctx.lineWidth = 1;
       if (corners > 0) {
         ctx.font = '8px monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
@@ -633,11 +1095,12 @@ var bubbles = (function () {
   var COUNT = 28;
   var bs = [], pops = [];
   var style = 'cycling'; // 'cycling' (default) or 'plain'
-  var backdrop = 'xp';
+  var collide = true; // bubble-on-bubble collision, default on
+  var backdrop = 'vista'; // Vista is the opener now
   var bgq = new URLSearchParams(location.search).get('bg');
   if (bgq === '98' || bgq === 'xp' || bgq === 'vista' || bgq === 'none') backdrop = bgq;
   function spawn(b) {
-    b.r = (Math.random() < 0.16) ? rnd(12, 16.5) : rnd(4.5, 12);
+    b.r = 14; // one uniform, larger size for the whole school (the spec'd default)
     b.x = rnd(b.r + 2, W - b.r - 2);
     b.y = rnd(b.r + 2, H - b.r - 2);
     b.a = rnd(0, Math.PI * 2);          // heading — bubbles wander and bounce
@@ -649,17 +1112,7 @@ var bubbles = (function () {
   for (var i = 0; i < COUNT; i++) bs.push(spawn({}));
 
   /* ---- tiny desktop icon glyphs, ~11px, with a label bar ---- */
-  function lab(x, y) {
-    if (backdrop === '98') {
-      // two broken lines of tiny dashes: reads as the reference's
-      // two-line white text labels at this scale, not a solid bar
-      ctx.fillStyle = 'rgba(255,255,255,0.62)';
-      ctx.fillRect(x + 0.5, y + 12, 4, 1); ctx.fillRect(x + 5.5, y + 12, 2.4, 1); ctx.fillRect(x + 8.9, y + 12, 3, 1);
-      ctx.fillRect(x + 2, y + 14, 3, 1); ctx.fillRect(x + 6, y + 14, 3.4, 1);
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(x - 1, y + 12, 13, 2);
-    }
-  }
+  function lab(x, y) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(x - 1, y + 12, 13, 2); }
   function icoMonitor(x, y) {
     ctx.fillStyle = '#d9d9d9'; ctx.fillRect(x, y, 11, 9);
     ctx.fillStyle = '#2456c8'; ctx.fillRect(x + 1.5, y + 1.5, 8, 6);
@@ -702,12 +1155,6 @@ var bubbles = (function () {
     ctx.beginPath(); ctx.arc(x + 7.5, y + 7.5, 1.8, 0, Math.PI * 2); ctx.fill();
     lab(x, y);
   }
-  function icoMsn(x, y) { // the red msn oval from the 98 reference column
-    ctx.fillStyle = '#e0231c';
-    ctx.beginPath(); ctx.ellipse(x + 5.5, y + 5.5, 5.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2.5, y + 4.8, 6, 1.4);
-    lab(x, y);
-  }
   function icoRed(x, y) { // a red document icon (the Adobe Reader slot)
     ctx.fillStyle = '#e0231c'; ctx.fillRect(x + 1, y, 9, 11);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 3, y + 6, 5, 1.6); ctx.fillRect(x + 4.5, y + 3.5, 2, 5);
@@ -737,7 +1184,7 @@ var bubbles = (function () {
   /* ---- the 98 desktop: teal field, icon column, grey taskbar ---- */
   function draw98() {
     ctx.fillStyle = '#008080'; ctx.fillRect(0, 0, W, H);
-    var icons = [icoMonitor, icoFolder, icoIE, icoNet, icoBin, icoMsn, icoGlobe, icoFolder, icoMail];
+    var icons = [icoMonitor, icoFolder, icoIE, icoNet, icoBin, icoGlobe, icoGlobe, icoFolder, icoMail];
     // (the two globes stand in for the msn and Connect icons)
     for (var i = 0; i < icons.length; i++) icons[i](7, 4 + i * 15.5);
     ctx.fillStyle = '#c3c7cb'; ctx.fillRect(0, 146, W, 14); // taskbar
@@ -753,18 +1200,11 @@ var bubbles = (function () {
     ctx.fillStyle = '#20242a'; ctx.font = 'bold 7px Arial, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText('Start', 11.5, 156);
-    // the hourglass wait cursor, upper right, as in the reference
-    ctx.fillStyle = '#f5f6f7';
-    ctx.beginPath(); ctx.moveTo(224, 10); ctx.lineTo(229, 10); ctx.lineTo(225.8, 13.4); ctx.lineTo(229, 16.8); ctx.lineTo(224, 16.8); ctx.lineTo(227.2, 13.4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#20242a';
-    ctx.beginPath(); ctx.moveTo(225.2, 11.2); ctx.lineTo(227.8, 11.2); ctx.lineTo(226.5, 12.8); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(225.4, 15.6); ctx.lineTo(227.6, 15.6); ctx.lineTo(226.5, 14.2); ctx.closePath(); ctx.fill();
     // quick-launch glyphs
     ctx.fillStyle = '#7b7f83'; ctx.fillRect(33, 148, 1, 10);
     ctx.fillStyle = '#2f7fe0'; ctx.fillRect(37, 150, 6, 6);
     ctx.fillStyle = '#f7d774'; ctx.fillRect(46, 150, 6, 6);
     ctx.fillStyle = '#5a7ec9'; ctx.fillRect(55, 150, 6, 6);
-    ctx.fillStyle = '#3f9e4d'; ctx.fillRect(64, 150, 6, 6);
     // sunken tray with the clock
     ctx.fillStyle = '#b4b8bc'; ctx.fillRect(192, 148, 45, 10);
     ctx.fillStyle = '#7b7f83'; ctx.fillRect(192, 148, 45, 1); ctx.fillRect(192, 148, 1, 10);
@@ -1000,6 +1440,8 @@ var bubbles = (function () {
     name: 'Bubbles',
     style: function () { return style; },
     cycleStyle: function () { style = (style === 'cycling') ? 'plain' : 'cycling'; return style; },
+    collision: function () { return collide; },
+    cycleCollision: function () { collide = !collide; return collide; },
     setBackdrop: function (n) {
       if (n === '98' || n === 'xp' || n === 'vista' || n === 'none') backdrop = n;
     },
@@ -1012,6 +1454,34 @@ var bubbles = (function () {
     frame: function (t) {
       drawBackdrop();
       var i, k;
+      // bubble-on-bubble collision (option, default on): an
+      // overlapping pair is pushed apart and the two swap the
+      // normal part of their velocities — the bounce the Vista
+      // source's school has and ours was missing
+      if (collide) {
+        for (i = 0; i < bs.length; i++) {
+          for (k = i + 1; k < bs.length; k++) {
+            var A = bs[i], B = bs[k];
+            var dx = B.x - A.x, dy = B.y - A.y;
+            var rr2 = A.r + B.r, d2 = dx * dx + dy * dy;
+            if (d2 > 0.01 && d2 < rr2 * rr2) {
+              var dd = Math.sqrt(d2), nx = dx / dd, ny = dy / dd, push = (rr2 - dd) / 2;
+              A.x -= nx * push; A.y -= ny * push;
+              B.x += nx * push; B.y += ny * push;
+              var avx = Math.cos(A.a) * A.spd, avy = Math.sin(A.a) * A.spd;
+              var bvx = Math.cos(B.a) * B.spd, bvy = Math.sin(B.a) * B.spd;
+              var an = avx * nx + avy * ny, bn = bvx * nx + bvy * ny;
+              if (an - bn > 0) { // only when actually approaching
+                avx += (bn - an) * nx; avy += (bn - an) * ny;
+                bvx += (an - bn) * nx; bvy += (an - bn) * ny;
+                A.a = Math.atan2(avy, avx); B.a = Math.atan2(bvy, bvx);
+                A.spd = Math.max(0.15, Math.min(0.6, Math.sqrt(avx * avx + avy * avy)));
+                B.spd = Math.max(0.15, Math.min(0.6, Math.sqrt(bvx * bvx + bvy * bvy)));
+              }
+            }
+          }
+        }
+      }
       for (i = pops.length - 1; i >= 0; i--) { // pop starbursts, tinted like their bubble
         var pp = pops[i]; pp.life--;
         if (pp.life <= 0) { pops.splice(i, 1); continue; }
@@ -1054,15 +1524,37 @@ var bubbles = (function () {
 
 /* ---------------- 7. Ribbons (Vista homage) ----------------
    Three ribbons wander with smoothly turning heads, drawing themselves
-   as soft curves with fading trails — Mystify's smoother cousin. */
+   as soft curves with fading trails — Mystify's smoother cousin.
+   Five styles now: Silky (the default — and its gradients are new:
+   the hue drifts and the lightness climbs along each ribbon, tail
+   deep and shifted, head bright), Classic (flat bands), Flurry
+   (the new one — see the study note in drawFlurry), Neon (glowing
+   hue-cycling tubes, a surprise), and Comet (silky ribbons with a
+   glowing head shedding sparkles, the other surprise). */
 var ribbons = (function () {
-  function mk(color) {
+  function mk(color, hue) {
     return { x: rnd(40, W - 40), y: rnd(40, H - 40), ang: rnd(0, Math.PI * 2),
-             spd: rnd(0.9, 1.3), color: color, trail: [], ph: rnd(0, Math.PI * 2) };
+             spd: rnd(0.9, 1.3), color: color, hue: hue, trail: [], ph: rnd(0, Math.PI * 2),
+             sparks: [] };
   }
-  var rs = [mk('#ff5da2'), mk('#37c8ff'), mk('#ffd76a')];
+  var rs = [mk('#ff5da2', 330), mk('#37c8ff', 198), mk('#ffd76a', 45)];
   var MAX = 130;
-  var style = 'silky'; // 'silky' (default, wide soft bands like the original) or 'classic'
+  var STYLES = [['silky', 'Silky'], ['classic', 'Classic'], ['flurry', 'Flurry'],
+                ['neon', 'Neon'], ['comet', 'Comet']];
+  var styleIdx = 0;
+  function style() { return STYLES[styleIdx][0]; }
+  function steer(r, t) {
+    // steady sinusoidal steering + a little noise = continuously curving ribbons
+    r.ang += Math.sin(t / 1300 + r.ph) * 0.022 + rnd(-0.045, 0.045);
+    r.x += Math.cos(r.ang) * r.spd;
+    r.y += Math.sin(r.ang) * r.spd;
+    if (r.x < 6) { r.x = 6; r.ang = Math.PI - r.ang; }
+    if (r.x > W - 6) { r.x = W - 6; r.ang = Math.PI - r.ang; }
+    if (r.y < 6) { r.y = 6; r.ang = -r.ang; }
+    if (r.y > H - 6) { r.y = H - 6; r.ang = -r.ang; }
+    r.trail.push([r.x, r.y]);
+    if (r.trail.length > MAX) r.trail.shift();
+  }
   function strokeRange(r, i0, i1) {
     if (i1 - i0 < 2) return;
     ctx.beginPath();
@@ -1078,14 +1570,19 @@ var ribbons = (function () {
   function drawTrailSilky(r) {
     var n = r.trail.length;
     if (n < 4) return;
-    var bands = [[0, 0.45, 0.30], [0.45, 0.75, 0.65], [0.75, 1, 1.0]];
+    var bands = [[0, 0.45], [0.45, 0.75], [0.75, 1]];
+    var bandA = [0.30, 0.65, 1.0];
     var passes = [[10, 0.06], [7, 0.12], [4.5, 0.26], [2.4, 0.55]];
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (var p = 0; p < passes.length; p++) {
       ctx.lineWidth = passes[p][0];
-      ctx.strokeStyle = r.color;
       for (var b = 0; b < bands.length; b++) {
-        ctx.globalAlpha = passes[p][1] * bands[b][2];
+        var f = (bands[b][0] + bands[b][1]) / 2;
+        // the gradient along the ribbon: hue shifted at the tail,
+        // true at the head, lightness climbing the whole way
+        ctx.strokeStyle = 'hsl(' + (((r.hue + (f - 0.5) * 36) % 360 + 360) % 360) +
+                          ',92%,' + (38 + f * 30) + '%)';
+        ctx.globalAlpha = passes[p][1] * bandA[b];
         strokeRange(r, Math.floor(n * bands[b][0]), Math.floor(n * bands[b][1]));
       }
     }
@@ -1104,37 +1601,113 @@ var ribbons = (function () {
       var i0 = Math.floor(n * edges[c]), i1 = Math.floor(n * edges[c + 1]);
       if (i1 - i0 < 2) continue;
       ctx.strokeStyle = r.color; ctx.globalAlpha = alphas[c];
-      ctx.beginPath();
-      ctx.moveTo(r.trail[i0][0], r.trail[i0][1]);
-      for (var i = i0 + 1; i < i1 - 1; i++) {
-        var mx = (r.trail[i][0] + r.trail[i + 1][0]) / 2;
-        var my = (r.trail[i][1] + r.trail[i + 1][1]) / 2;
-        ctx.quadraticCurveTo(r.trail[i][0], r.trail[i][1], mx, my);
-      }
-      ctx.lineTo(r.trail[i1 - 1][0], r.trail[i1 - 1][1]);
-      ctx.stroke();
+      strokeRange(r, i0, i1);
     }
     ctx.globalAlpha = 1;
   }
+  function drawTrailNeon(r, t) {
+    var n = r.trail.length;
+    if (n < 4) return;
+    var hue = (r.hue + t / 60) % 360;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.shadowColor = 'hsl(' + hue + ',100%,60%)';
+    ctx.shadowBlur = 7;
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'hsl(' + hue + ',100%,62%)';
+    ctx.globalAlpha = 0.9;
+    strokeRange(r, 0, n);
+    ctx.restore();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+    strokeRange(r, Math.floor(n * 0.6), n);
+    ctx.globalAlpha = 1;
+  }
+  function drawComet(r) {
+    drawTrailSilky(r);
+    if (Math.random() < 0.7)
+      r.sparks.push({ x: r.x, y: r.y, vx: rnd(-0.25, 0.25), vy: rnd(-0.25, 0.25), life: rnd(18, 40) });
+    for (var i = r.sparks.length - 1; i >= 0; i--) {
+      var s = r.sparks[i];
+      s.x += s.vx; s.y += s.vy; s.life--;
+      if (s.life <= 0) { r.sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, s.life / 22);
+      ctx.fillStyle = '#fff6d8';
+      ctx.fillRect(s.x, s.y, 1.4, 1.4);
+    }
+    ctx.globalAlpha = 1;
+    var g = ctx.createRadialGradient(r.x, r.y, 0.5, r.x, r.y, 7);
+    g.addColorStop(0, 'rgba(255,255,255,0.85)');
+    g.addColorStop(0.4, 'hsla(' + r.hue + ',95%,68%,0.45)');
+    g.addColorStop(1, 'hsla(' + r.hue + ',95%,68%,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(r.x, r.y, 7, 0, Math.PI * 2); ctx.fill();
+  }
+  /* Flurry — built from a frame-by-frame study of the real macOS
+     Flurry, from frames extracted out of a capture of it running
+     (reference/flurry-ref-1..3.png, from Rob Griffiths' desktop
+     capture, robservatory.com). What the frames show: a handful
+     of independent streams, each a chain of soft, blurred
+     glow-blobs laid along a sweeping curve; one hue family per
+     stream at a time (a cyan stream, a green, a magenta, an
+     orange), the hues drifting slowly; blobs additive on black,
+     growing bigger, softer and fainter down the tail; and a
+     small bright ring riding at each stream's head. That is
+     exactly what is drawn here. */
+  var flurry = null;
+  function mkStream(hue) {
+    return { x: rnd(30, W - 30), y: rnd(30, H - 30), ang: rnd(0, Math.PI * 2),
+             spd: rnd(0.55, 0.85), hue: hue, ph: rnd(0, Math.PI * 2), blobs: [] };
+  }
+  function drawFlurry(t) {
+    if (!flurry) flurry = [mkStream(185), mkStream(130), mkStream(285), mkStream(45), mkStream(215)];
+    ctx.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < flurry.length; k++) {
+      var s = flurry[k];
+      s.hue = (s.hue + 0.045) % 360;
+      s.ang += Math.sin(t / 2100 + s.ph) * 0.016 + rnd(-0.02, 0.02);
+      s.x += Math.cos(s.ang) * s.spd;
+      s.y += Math.sin(s.ang) * s.spd;
+      if (s.x < 4) { s.x = 4; s.ang = Math.PI - s.ang; }
+      if (s.x > W - 4) { s.x = W - 4; s.ang = Math.PI - s.ang; }
+      if (s.y < 4) { s.y = 4; s.ang = -s.ang; }
+      if (s.y > H - 4) { s.y = H - 4; s.ang = -s.ang; }
+      s.blobs.push({ x: s.x, y: s.y });
+      if (s.blobs.length > 110) s.blobs.shift();
+      for (var i = 0; i < s.blobs.length; i++) {
+        var b = s.blobs[i];
+        var f = i / s.blobs.length; // 0 at the tail, 1 at the head
+        var r = 2 + (1 - f) * 6.5;
+        var a = 0.05 + f * 0.16;
+        var g = ctx.createRadialGradient(b.x, b.y, 0.2, b.x, b.y, r);
+        g.addColorStop(0, 'hsla(' + s.hue + ',100%,' + (55 + f * 20) + '%,' + a + ')');
+        g.addColorStop(1, 'hsla(' + s.hue + ',100%,55%,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'hsla(' + s.hue + ',100%,85%,0.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(s.x, s.y, 2.1, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'hsla(' + s.hue + ',100%,92%,0.9)';
+      ctx.beginPath(); ctx.arc(s.x, s.y, 0.9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
   return {
     name: 'Ribbons',
-    style: function () { return style; },
-    cycleStyle: function () { style = (style === 'silky') ? 'classic' : 'silky'; return style; },
+    style: function () { return style(); },
+    styleLabel: function () { return STYLES[styleIdx][1]; },
+    cycleStyle: function () { styleIdx = (styleIdx + 1) % STYLES.length; return STYLES[styleIdx][0]; },
     frame: function (t) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      var st = style();
+      if (st === 'flurry') { drawFlurry(t); ctx.lineWidth = 1; return; }
       for (var k = 0; k < rs.length; k++) {
         var r = rs[k];
-        // steady sinusoidal steering + a little noise = continuously curving ribbons
-        r.ang += Math.sin(t / 1300 + r.ph) * 0.022 + rnd(-0.045, 0.045);
-        r.x += Math.cos(r.ang) * r.spd;
-        r.y += Math.sin(r.ang) * r.spd;
-        if (r.x < 6) { r.x = 6; r.ang = Math.PI - r.ang; }
-        if (r.x > W - 6) { r.x = W - 6; r.ang = Math.PI - r.ang; }
-        if (r.y < 6) { r.y = 6; r.ang = -r.ang; }
-        if (r.y > H - 6) { r.y = H - 6; r.ang = -r.ang; }
-        r.trail.push([r.x, r.y]);
-        if (r.trail.length > MAX) r.trail.shift();
-        if (style === 'silky') drawTrailSilky(r); else drawTrail(r);
+        steer(r, t);
+        if (st === 'silky') drawTrailSilky(r);
+        else if (st === 'classic') drawTrail(r);
+        else if (st === 'neon') drawTrailNeon(r, t);
+        else if (st === 'comet') drawComet(r);
       }
       ctx.lineWidth = 1;
     }
@@ -1142,12 +1715,35 @@ var ribbons = (function () {
 })();
 
 /* ---------------- 8. Matrix Rain (homage) ----------------
-   Columns of falling katakana-style glyphs: a bright head glyph with a
-   fading green trail behind it, glyphs mutating as they fall. */
+   Columns of falling glyphs: a bright head glyph with a fading
+   trail behind it, glyphs mutating as they fall. Two options now:
+   Colours (Classic green, or Rainbow — every column its own hue,
+   drifting) and Characters — Katakana (the original), Greco-Roman
+   (the Greek alphabet), Cantonese, Chinese, Wingdings-style
+   symbols, and Egyptian hieroglyphs. */
 var matrix = (function () {
-  var CH = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789:*+=<>';
+  var SETS = [
+    ['katakana', 'Katakana',
+     'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789:*+=<>'],
+    ['greek', 'Greco-Roman',
+     'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω'],
+    ['cantonese', 'Cantonese',
+     '嘅咗喺唔係佢哋乜嘢冇諗嚟講返俾畀點樣邊度個啲'],
+    ['chinese', 'Chinese',
+     '的一是不了人我在有他这为之大来以个中上们到说国和地也子时道出而要于就下得可你年生自会那后能对着事其里所去行过家十用发天如然作方成者多日都三小军二无同么经法当起与好看学进种将还分此心前面又定见只主没公从'],
+    ['wingdings', 'Wingdings',
+     '✦✧★☆☯♠♣♥♦☀☽✿❀✚⚜♞♜♝♟⚛☮☪☸♻✈☂⚙♨♫♪'],
+    ['egyptian', 'Egyptian',
+     '𓂀𓆣𓅓𓇋𓏏𓂧𓊵𓆑𓉐𓋹𓍿𓅱𓃭𓂋𓈖𓇯𓏙𓊹𓅃𓆓𓇳𓇺']
+  ];
+  for (var si = 0; si < SETS.length; si++) SETS[si][2] = Array.from(SETS[si][2]);
+  var setIdx = 0;
+  var rainbow = false;
   var CW = 8, RH = 10, COLS = (W / CW) | 0, ROWS = (H / RH) | 0;
-  function glyph() { return CH[(Math.random() * CH.length) | 0]; }
+  function glyph() {
+    var set = SETS[setIdx][2];
+    return set[(Math.random() * set.length) | 0];
+  }
   function mkCol(x, scatter) {
     var len = 8 + ((Math.random() * 14) | 0), chars = [];
     for (var i = 0; i < len; i++) chars.push(glyph());
@@ -1160,6 +1756,15 @@ var matrix = (function () {
   var tick = 0;
   return {
     name: 'Matrix Rain',
+    cycleColor: function () { rainbow = !rainbow; return rainbow; },
+    colorLabel: function () { return rainbow ? 'Rainbow' : 'Classic'; },
+    cycleCharset: function () {
+      setIdx = (setIdx + 1) % SETS.length;
+      for (var k = 0; k < cols.length; k++) // refill the rain in the new script at once
+        for (var i = 0; i < cols[k].chars.length; i++) cols[k].chars[i] = glyph();
+      return SETS[setIdx][1];
+    },
+    charsetLabel: function () { return SETS[setIdx][1]; },
     frame: function () {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       tick++;
@@ -1174,11 +1779,19 @@ var matrix = (function () {
         }
         if (Math.random() < 0.03 && col.chars.length > 2)
           col.chars[1 + ((Math.random() * (col.chars.length - 1)) | 0)] = glyph();
+        var hue = (k * 23 + tick * 1.2) % 360;
         for (var i = 0; i < col.chars.length; i++) {
           var row = col.head - i;
           if (row < 0 || row >= ROWS) continue;
-          if (i === 0) ctx.fillStyle = '#d6ffd6';
-          else ctx.fillStyle = 'rgba(24,225,95,' + (0.92 * (1 - i / col.len)).toFixed(3) + ')';
+          if (rainbow) {
+            ctx.fillStyle = (i === 0)
+              ? 'hsl(' + hue + ',100%,88%)'
+              : 'hsla(' + ((hue + i * 5) % 360) + ',100%,58%,' + (0.92 * (1 - i / col.len)).toFixed(3) + ')';
+          } else {
+            ctx.fillStyle = (i === 0)
+              ? '#d6ffd6'
+              : 'rgba(24,225,95,' + (0.92 * (1 - i / col.len)).toFixed(3) + ')';
+          }
           ctx.fillText(col.chars[i], col.x, row * RH + 1);
         }
       }
@@ -1282,35 +1895,48 @@ var aurora = (function () {
 })();
 
 /* ---------------- switching + idle auto-cycle ---------------- */
-var savers = [toasters, mystify, starfield, pipes, dvd, bubbles, ribbons, matrix, aurora];
-var cur = 0, lastSwitch = performance.now(), AUTO_MS = 20000;
+var savers = [mazeCard, aurora, mystify, starfield, pipes, dvd, bubbles, ribbons, matrix, toasters];
+var cur = 0, lastSwitch = performance.now();
+/* auto-cycle: On by default at 30 s; the buttons under the stage
+   toggle it and step the interval through 20/30/60/120/300 s */
+var cycleOn = true, cycleMs = 30000;
+var CYCLE_STEPS = [20000, 30000, 60000, 120000, 300000];
+var CYCLE_LABELS = ['20s', '30s', '1 min', '2 min', '5 min'];
 var nameEl = document.getElementById('name');
 var btns = [];
 for (var bi = 0; bi < savers.length; bi++) btns.push(document.getElementById('b' + bi));
 
 var bgbar = document.getElementById('bgbar');
-var optRows = { 1: document.getElementById('opt-mystify'),
-                3: document.getElementById('opt-pipes'), 4: document.getElementById('opt-dvd'),
-                5: document.getElementById('opt-bubbles'), 6: document.getElementById('opt-ribbons'),
-                8: document.getElementById('opt-aurora') };
+var optRows = { 0: document.getElementById('opt-maze'),
+                1: document.getElementById('opt-aurora'),
+                2: document.getElementById('opt-mystify'),
+                3: document.getElementById('opt-starfield'),
+                4: document.getElementById('opt-pipes'), 5: document.getElementById('opt-dvd'),
+                6: document.getElementById('opt-bubbles'), 7: document.getElementById('opt-ribbons'),
+                8: document.getElementById('opt-matrix') };
 function show(i, now) {
   cur = ((i % savers.length) + savers.length) % savers.length;
   lastSwitch = now || performance.now();
   nameEl.textContent = savers[cur].name;
   for (var k = 0; k < btns.length; k++) btns[k].className = (k === cur ? 'active' : '');
-  bgbar.style.display = (cur === 5) ? 'flex' : 'none'; // backdrop picker only in Bubbles
+  bgbar.style.display = (cur === 6) ? 'flex' : 'none'; // backdrop picker only in Bubbles
   for (var r in optRows) optRows[r].style.display = (parseInt(r, 10) === cur) ? 'flex' : 'none';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
 }
 for (var b = 0; b < btns.length; b++) {
   (function (idx) { btns[idx].addEventListener('click', function () { show(idx); }); })(b);
 }
-cv.addEventListener('click', function () { show(cur + 1); });
+cv.addEventListener('click', function () {
+  if (cur === 0) location.href = 'maze.html'; // the maze card plays the maze
+  else show(cur + 1);
+});
 document.addEventListener('keydown', function (e) {
   if (e.key >= '1' && e.key <= '9') show(parseInt(e.key, 10) - 1);
+  else if (e.key === '0') show(9);
+  else if (e.key === 'Enter' && cur === 0) location.href = 'maze.html';
   else if (e.key === 'n' || e.key === 'N' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
   else if (e.key === 'p' || e.key === 'P') show(cur - 1);
-  else if (e.key === 'b' || e.key === 'B') { if (cur === 5) { bubbles.cycleBackdrop(); syncBg(); } }
+  else if (e.key === 'b' || e.key === 'B') { if (cur === 6) { bubbles.cycleBackdrop(); syncBg(); } }
   else if (e.key === 'c' || e.key === 'C') { clock.on = !clock.on; syncClockPanel(); }
 });
 
@@ -1334,22 +1960,53 @@ myBtn.addEventListener('click', function () { mystify.cycleColors(); syncMy(); }
 var pkBtn = document.getElementById('pk_style');
 function syncPk() { pkBtn.textContent = 'Style: ' + (pipes.style() === 'shaded' ? '3D shaded' : 'Classic flat'); }
 pkBtn.addEventListener('click', function () { pipes.cycleStyle(); syncPk(); });
-var dvBtn = document.getElementById('dv_style');
-function syncDv() { dvBtn.textContent = 'Style: ' + (dvd.style() === 'emblem' ? 'Emblem' : 'Plaque'); }
-dvBtn.addEventListener('click', function () { dvd.cycleStyle(); syncDv(); });
+var dvLogoBtn = document.getElementById('dv_logo');
+function syncDvLogo() { dvLogoBtn.textContent = 'Logo: ' + dvd.logoLabel(); }
+dvLogoBtn.addEventListener('click', function () { dvd.cycleLogo(); syncDvLogo(); });
+var dvGradBtn = document.getElementById('dv_grad');
+function syncDvGrad() { dvGradBtn.textContent = 'Gradient: ' + dvd.gradLabel(); }
+dvGradBtn.addEventListener('click', function () { dvd.cycleGrad(); syncDvGrad(); });
 var bbBtn = document.getElementById('bb_style');
 function syncBb() { bbBtn.textContent = 'Style: ' + (bubbles.style() === 'cycling' ? 'Cycling' : 'Plain'); }
 bbBtn.addEventListener('click', function () { bubbles.cycleStyle(); syncBb(); });
 var rbBtn = document.getElementById('rb_style');
-function syncRb() { rbBtn.textContent = 'Style: ' + (ribbons.style() === 'silky' ? 'Silky' : 'Classic'); }
+function syncRb() { rbBtn.textContent = 'Style: ' + ribbons.styleLabel(); }
 rbBtn.addEventListener('click', function () { ribbons.cycleStyle(); syncRb(); });
+var bbCollBtn = document.getElementById('bb_coll');
+function syncBbColl() { bbCollBtn.textContent = 'Collision: ' + (bubbles.collision() ? 'On' : 'Off'); }
+bbCollBtn.addEventListener('click', function () { bubbles.cycleCollision(); syncBbColl(); });
+var sfSpdBtn = document.getElementById('sf_speed');
+function syncSfSpd() { sfSpdBtn.textContent = 'Speed: ' + starfield.speedLabel(); }
+sfSpdBtn.addEventListener('click', function () { starfield.cycleSpeed(); syncSfSpd(); });
+var sfShapeBtn = document.getElementById('sf_shape');
+function syncSfShape() { sfShapeBtn.textContent = 'Shape: ' + starfield.shapeLabel(); }
+sfShapeBtn.addEventListener('click', function () { starfield.cycleShape(); syncSfShape(); });
+var mxColBtn = document.getElementById('mx_color');
+function syncMxCol() { mxColBtn.textContent = 'Colors: ' + matrix.colorLabel(); }
+mxColBtn.addEventListener('click', function () { matrix.cycleColor(); syncMxCol(); });
+var mxCharBtn = document.getElementById('mx_char');
+function syncMxChar() { mxCharBtn.textContent = 'Characters: ' + matrix.charsetLabel(); }
+mxCharBtn.addEventListener('click', function () { matrix.cycleCharset(); syncMxChar(); });
+document.getElementById('mz_play').addEventListener('click', function () { location.href = 'maze.html'; });
+var cycOnBtn = document.getElementById('cyc_on');
+var cycMsBtn = document.getElementById('cyc_ms');
+function syncCycle() {
+  cycOnBtn.textContent = 'Cycle: ' + (cycleOn ? 'On' : 'Off');
+  cycMsBtn.textContent = 'Every: ' + CYCLE_LABELS[CYCLE_STEPS.indexOf(cycleMs)];
+}
+cycOnBtn.addEventListener('click', function () { cycleOn = !cycleOn; lastSwitch = performance.now(); syncCycle(); });
+cycMsBtn.addEventListener('click', function () {
+  cycleMs = CYCLE_STEPS[(CYCLE_STEPS.indexOf(cycleMs) + 1) % CYCLE_STEPS.length];
+  lastSwitch = performance.now(); syncCycle();
+});
 var auSpdBtn = document.getElementById('au_speed');
 function syncAuSpd() { auSpdBtn.textContent = 'Speed: ' + aurora.speedLabel(); }
 auSpdBtn.addEventListener('click', function () { aurora.cycleSpeed(); syncAuSpd(); });
 var auColBtn = document.getElementById('au_colors');
 function syncAuCol() { auColBtn.textContent = 'Colors: ' + aurora.schemeLabel(); }
 auColBtn.addEventListener('click', function () { aurora.cycleScheme(); syncAuCol(); });
-syncMy(); syncPk(); syncDv(); syncBb(); syncRb(); syncAuSpd(); syncAuCol();
+syncMy(); syncPk(); syncDvLogo(); syncDvGrad(); syncBb(); syncBbColl(); syncRb(); syncAuSpd(); syncAuCol();
+syncSfSpd(); syncSfShape(); syncMxCol(); syncMxChar(); syncCycle();
 
 /* ---------------- large clock overlay ----------------
    A code-drawn clock that floats over whichever saver is running.
@@ -1445,15 +2102,15 @@ document.getElementById('clockbtn').addEventListener('click', function () {
 syncClockPanel();
 
 /* deep-links for testing/sharing:
-   ?s=toasters|mystify|starfield|pipes|dvd|bubbles|ribbons|matrix|aurora
+   ?s=maze|aurora|mystify|starfield|pipes|dvd|bubbles|ribbons|matrix|toasters
    ?bg=98|xp|vista|none (bubbles backdrop; combine as ?s=bubbles&bg=vista) */
-var LINKS = { toasters: 0, mystify: 1, starfield: 2, pipes: 3, dvd: 4,
-              bubbles: 5, ribbons: 6, matrix: 7, aurora: 8 };
+var LINKS = { maze: 0, aurora: 1, mystify: 2, starfield: 3, pipes: 4, dvd: 5,
+              bubbles: 6, ribbons: 7, matrix: 8, toasters: 9 };
 var q = new URLSearchParams(location.search).get('s');
 show(q in LINKS ? LINKS[q] : 0);
 
 function loop(t) {
-  if (t - lastSwitch > AUTO_MS) show(cur + 1, t);
+  if (cycleOn && t - lastSwitch > cycleMs) show(cur + 1, t);
   savers[cur].frame(t);
   if (clock.on) drawClock();
   requestAnimationFrame(loop);
