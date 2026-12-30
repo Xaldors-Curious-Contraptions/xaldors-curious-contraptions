@@ -6,8 +6,17 @@
 <title>3D Maze — Pocket Screensavers (standalone)</title>
 <!--
   Pocket Screensavers — 3D Maze (web flagship, standalone page)
-  Original art only: brick / wood / star textures are generated procedurally
-  in code at load. No Microsoft assets are used or reproduced.
+  Original art only: brick / wood / star / rat / ghost / runner / rock /
+  logo / globe textures are generated procedurally in code at load.
+  No Microsoft assets are used or reproduced. The wandering rat, flip
+  rocks, floating logos and globe wall panels emulate the *behaviours*
+  of the classic screensaver with our own drawings.
+
+  Modes: Classic Maze, Ghost Chase (unlock: 15:00 total in the
+  screensaver), Tag (unlock: clear a maze in Ghost Chase). Unlocks are
+  listed openly on the mode menu (Tab) — no hidden Easter eggs.
+  Optional sound (off by default): Game & Watch character — soft,
+  rounded, sparse single beeps via WebAudio, no audio files.
 
   Maze generation credit: the seeded Prim's-algorithm generator with dead-end
   braiding below is adapted in spirit from lassulus/mazegame (maze.js).
@@ -44,7 +53,7 @@
   <div class="stage">
     <canvas id="scr" width="480" height="320"></canvas>
   </div>
-  <p class="hud">Maze <b id="count">1</b> &middot; find the gold star</p>
+  <p class="hud" id="hud">Maze 1 &middot; find the gold star</p>
   <div class="touch">
     <button id="tL" aria-label="Turn left">&#9664;</button>
     <button id="tF" aria-label="Forward">&#9650;</button>
@@ -52,6 +61,7 @@
     <button id="tR" aria-label="Turn right">&#9654;</button>
   </div>
   <p class="keys">Arrows / WASD &mdash; move &amp; turn &middot; drag on the maze &mdash; turn<br>
+    Tab &mdash; game modes (Ghost Chase, Tag, sound) &middot; N &mdash; sound on/off<br>
     P or Esc &mdash; pause &middot; M &mdash; screensaver menu</p>
   <footer>Maze generator logic adapted from lassulus/mazegame (maze.js), MIT License.<br>
     All textures drawn procedurally in code &mdash; original art, no borrowed assets.</footer>
@@ -64,6 +74,96 @@ function mulberry32(seed){ let a = seed >>> 0; return function(){
   let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
   return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ================= Persistent save (unlocks, saver time, sound) =================
+   Standalone page: localStorage is what is available here, so unlock
+   state and accumulated screensaver time persist in the browser. */
+const SAVE_KEY = 'pocketMazeSaveV1';
+const store = (() => {
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage) throw new Error('no localStorage');
+    const ls = localStorage, probe = '__pm_probe';
+    ls.setItem(probe, '1'); ls.removeItem(probe);
+    return ls;
+  } catch (e) {
+    const mem = {};
+    return {
+      getItem: k => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
+      setItem: (k, v) => { mem[k] = String(v); },
+      removeItem: k => { delete mem[k]; }
+    };
+  }
+})();
+const UNLOCK_SECONDS = 900; // 15:00 total in the screensaver -> Ghost Chase
+let save = { saverSeconds: 0, ghostUnlocked: false, tagUnlocked: false, ghostClears: 0, soundOn: false };
+try {
+  const raw = store.getItem(SAVE_KEY);
+  if (raw){ const p = JSON.parse(raw); if (p && typeof p === 'object') save = Object.assign(save, p); }
+} catch (e) {}
+function persist(){ try { store.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+/* ================= Sound (optional, OFF by default) =================
+   Game & Watch character, matched to the approved v2 demo set in
+   ~/workspace/tip-jar-toys/maze-sfx-gnw/: a soft piezo-style beep —
+   sine plus a whisper of 2nd harmonic, a gentle raised-cosine bell
+   envelope, constant pitch per beep (no slides, no zaps), sparse
+   patterns, low volume. WebAudio only; no audio files. */
+let AC = null;
+function audio(){
+  if (!AC){
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended'){ try { AC.resume(); } catch (e) {} }
+  return AC;
+}
+const ENV_CURVE = (() => {
+  const n = 32, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) c[i] = Math.pow(Math.sin(Math.PI * i / (n - 1)), 1.5);
+  return c;
+})();
+function tone(freq, dur, delay, vol){
+  if (!save.soundOn) return;
+  const ac = audio(); if (!ac) return;
+  try {
+    const t = ac.currentTime + (delay || 0);
+    const env = ac.createGain();
+    env.gain.setValueCurveAtTime(ENV_CURVE, t, dur);
+    const out = ac.createGain(); out.gain.value = vol;
+    env.connect(out); out.connect(ac.destination);
+    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2;
+    const g2 = ac.createGain(); g2.gain.value = 0.18;
+    o1.connect(env); o2.connect(g2); g2.connect(env);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function melody(freqs, noteDur, gap, vol){
+  freqs.forEach((f, i) => tone(f, noteDur, i * (noteDur + gap), vol));
+}
+const sfx = {
+  step(){ if (!save.soundOn) return; state.soundLog.push('step'); tone(1900, 0.03, 0, 0.22); },
+  turn(){ if (!save.soundOn) return; state.soundLog.push('turn'); tone(1180, 0.07, 0, 0.20); },
+  ghostTick(){ if (!save.soundOn) return; state.soundLog.push('ghostTick'); tone(1560, 0.025, 0, 0.16); },
+  chaseStart(){ if (!save.soundOn) return; state.soundLog.push('chaseStart');
+    tone(880, 0.09, 0, 0.30); tone(1174, 0.12, 0.12, 0.30); },
+  tag(){ if (!save.soundOn) return; state.soundLog.push('tag');
+    tone(1046, 0.10, 0, 0.30); tone(1046, 0.06, 0.19, 0.24); },
+  caught(){ if (!save.soundOn) return; state.soundLog.push('caught');
+    tone(587, 0.22, 0, 0.30); tone(440, 0.10, 0.36, 0.28); },
+  gameOver(){ if (!save.soundOn) return; state.soundLog.push('gameOver');
+    for (let i = 0; i < 5; i++) tone(784, 0.0625, i * 0.125, 0.30); },
+  flip(){ if (!save.soundOn) return; state.soundLog.push('flip');
+    tone(1318, 0.08, 0, 0.30); tone(1318, 0.08, 0.18, 0.30); },
+  clear(){ if (!save.soundOn) return; state.soundLog.push('clear');
+    melody([1046, 1174, 1318, 1568], 0.11, 0.015, 0.30); },
+  unlock(){ if (!save.soundOn) return; state.soundLog.push('unlock');
+    melody([1046, 1174, 1318, 1568, 2093], 0.11, 0.015, 0.30); }
+};
+function toggleSound(){
+  save.soundOn = !save.soundOn; persist();
+  if (save.soundOn){ audio(); sfx.turn(); }
+}
 
 /* ================= Maze generation =================
    Seeded Prim's algorithm + braiding, adapted in spirit from
@@ -154,6 +254,64 @@ function generateMaze(cells, seed){
     exitDist: dist[idx(far[0], far[1])] };
 }
 
+/* ================= Tile-grid pathfinding (agents) ================= */
+function bfsDist(sx, sy){
+  const m = state.maze, T = m.T;
+  const dist = new Int32Array(T * T).fill(-1);
+  const q = [[sx, sy]]; dist[sy * T + sx] = 0;
+  while (q.length){
+    const [x, y] = q.shift();
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= T || ny >= T) continue;
+      if (m.grid[ny * T + nx] === 1 || dist[ny * T + nx] !== -1) continue;
+      dist[ny * T + nx] = dist[y * T + x] + 1; q.push([nx, ny]);
+    }
+  }
+  return dist;
+}
+function tileBFS(sx, sy, tx, ty){
+  const m = state.maze, T = m.T;
+  const key = (x, y) => y * T + x;
+  const prev = new Map(), seen = new Set([key(sx, sy)]);
+  const q = [[sx, sy]];
+  while (q.length){
+    const [x, y] = q.shift();
+    if (x === tx && y === ty){
+      const path = []; let cur = [x, y];
+      while (cur){ path.unshift(cur); cur = prev.get(key(cur[0], cur[1])); }
+      return path;
+    }
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= T || ny >= T) continue;
+      if (m.grid[ny * T + nx] === 1) continue;
+      const k = key(nx, ny);
+      if (seen.has(k)) continue;
+      seen.add(k); prev.set(k, [x, y]); q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+function makeAgent(x, y, speed){
+  return { x, y, speed, path: null, pathI: 0, lastPKey: -1 };
+}
+function setPath(agent, pathTiles){
+  agent.path = pathTiles;
+  agent.pathI = pathTiles && pathTiles.length > 1 ? 1 : 0;
+}
+/* Move an agent along its tile-centre path. Returns true when finished. */
+function agentStep(agent, dt){
+  if (!agent.path || agent.pathI >= agent.path.length) return true;
+  const [tx, ty] = agent.path[agent.pathI];
+  const cx = tx + 0.5, cy = ty + 0.5;
+  const dx = cx - agent.x, dy = cy - agent.y;
+  const d = Math.hypot(dx, dy), len = agent.speed * dt;
+  if (d <= len){ agent.x = cx; agent.y = cy; agent.pathI++; }
+  else { agent.x += dx / d * len; agent.y += dy / d * len; }
+  return agent.pathI >= agent.path.length;
+}
+
 /* ================= Procedural textures (64x64, original) ================= */
 const TEX = 64;
 function makeTex(draw){
@@ -204,6 +362,22 @@ const woodTex = makeTex(g => {
     g.fillStyle = 'rgba(40,24,8,0.7)'; g.fillRect(p * pw, joint, pw, 1);
   }
 });
+// Globe wall panel: our own globe drawing on a dark slate panel
+const globeTex = makeTex(g => {
+  g.fillStyle = '#232733'; g.fillRect(0, 0, TEX, TEX);
+  g.strokeStyle = '#4a5266'; g.lineWidth = 3; g.strokeRect(3, 3, TEX - 6, TEX - 6);
+  g.beginPath(); g.arc(32, 32, 21, 0, 7); g.fillStyle = '#2e6fb0'; g.fill();
+  g.strokeStyle = '#9fc3e8'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = '#57a639';                                   // continent blobs
+  g.beginPath(); g.ellipse(25, 24, 7, 5, 0.5, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(38, 30, 6, 8, -0.4, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(28, 42, 5, 4, 0.2, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(42, 44, 3.5, 3, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(200,225,255,0.5)'; g.lineWidth = 1;  // meridians
+  g.beginPath(); g.ellipse(32, 32, 9, 21, 0, 0, 7); g.stroke();
+  g.beginPath(); g.ellipse(32, 32, 17, 21, 0, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(11, 32); g.lineTo(53, 32); g.stroke();
+});
 // Exit sprite: gold star on transparent ground (original drawing)
 const starTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = TEX;
@@ -234,6 +408,122 @@ const startTex = (() => {
   g.fillText('START', 32, 32);
   return g.getImageData(0, 0, TEX, TEX).data;
 })();
+// Rat sprite: grey side-profile rat, our own drawing (faces right)
+const ratTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.strokeStyle = '#c9a0a8'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(17, 40); g.quadraticCurveTo(3, 38, 6, 22); g.stroke(); // tail
+  g.fillStyle = '#83838e';
+  g.beginPath(); g.ellipse(29, 39, 17, 10, 0, 0, 7); g.fill();                  // body
+  g.fillStyle = 'rgba(255,255,255,0.16)';
+  g.beginPath(); g.ellipse(27, 34, 12, 5, 0, 0, 7); g.fill();                   // back light
+  g.fillStyle = '#93939e';
+  g.beginPath(); g.arc(46, 34, 7.5, 0, 7); g.fill();                            // head
+  g.fillStyle = '#83838e';
+  g.beginPath(); g.arc(43, 26, 4.2, 0, 7); g.fill();                            // ear
+  g.fillStyle = '#d8a7b0';
+  g.beginPath(); g.arc(43, 26, 2.1, 0, 7); g.fill();
+  g.fillStyle = '#14141a';
+  g.beginPath(); g.arc(49, 33, 1.7, 0, 7); g.fill();                            // eye
+  g.fillStyle = '#d8a7b0';
+  g.beginPath(); g.arc(53.5, 36.5, 1.5, 0, 7); g.fill();                        // nose
+  g.fillStyle = '#5d5d66';                                                      // feet
+  g.fillRect(21, 47, 4, 4); g.fillRect(37, 47, 4, 4);
+  return g.getImageData(0, 0, TEX, TEX).data;
+})();
+// Ghost sprite: pale sheet ghost, our own drawing
+const ghostTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.beginPath();
+  g.moveTo(15, 61);
+  g.lineTo(15, 27);
+  g.arc(32, 27, 17, Math.PI, 0);
+  g.lineTo(49, 61);
+  for (let x = 49; x > 15; x -= 8.5) g.quadraticCurveTo(x - 4.25, 53.5, x - 8.5, 61);
+  g.closePath();
+  g.fillStyle = '#dfe6ff'; g.fill();
+  g.fillStyle = 'rgba(120,140,220,0.28)';
+  g.beginPath(); g.ellipse(41, 38, 7, 17, 0, 0, 7); g.fill();                   // side shade
+  g.fillStyle = '#20203a';
+  g.beginPath(); g.ellipse(26, 31, 2.7, 4.2, 0, 0, 7); g.fill();                // eyes
+  g.beginPath(); g.ellipse(38, 31, 2.7, 4.2, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(32, 41, 2.4, 3.4, 0, 0, 7); g.fill();                // mouth
+  g.fillStyle = 'rgba(255,160,180,0.5)';
+  g.beginPath(); g.arc(21, 39, 2.6, 0, 7); g.fill();
+  g.beginPath(); g.arc(43, 39, 2.6, 0, 7); g.fill();
+  return g.getImageData(0, 0, TEX, TEX).data;
+})();
+// Runner sprite (Tag): round creature, our own drawing; two colourways
+function makeRunnerTex(body, belly){
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.fillStyle = '#3a2c18';                                                      // feet
+  g.beginPath(); g.ellipse(24, 55, 6, 3.4, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(40, 55, 6, 3.4, 0, 0, 7); g.fill();
+  g.fillStyle = body;
+  g.beginPath(); g.arc(32, 35, 19, 0, 7); g.fill();                             // body
+  g.fillStyle = belly;
+  g.beginPath(); g.ellipse(32, 42, 11, 9, 0, 0, 7); g.fill();                   // belly
+  g.fillStyle = '#274b8f';                                                      // cap
+  g.beginPath(); g.arc(32, 19, 10, Math.PI, 0); g.fill();
+  g.fillRect(21, 17, 22, 3.4);
+  g.fillStyle = '#ffffff';                                                      // eyes
+  g.beginPath(); g.arc(26, 31, 4.4, 0, 7); g.fill();
+  g.beginPath(); g.arc(38, 31, 4.4, 0, 7); g.fill();
+  g.fillStyle = '#181824';
+  g.beginPath(); g.arc(26.8, 31.8, 2.1, 0, 7); g.fill();
+  g.beginPath(); g.arc(37.2, 31.8, 2.1, 0, 7); g.fill();
+  g.strokeStyle = '#181824'; g.lineWidth = 2;                                   // smile
+  g.beginPath(); g.arc(32, 39, 6, 0.25, Math.PI - 0.25); g.stroke();
+  return g.getImageData(0, 0, TEX, TEX).data;
+}
+const runnerTex = makeRunnerTex('#ff9f2e', '#ffd9a0');   // orange: fleeing
+const runnerItTex = makeRunnerTex('#e5484d', '#ffb3b5'); // red: it is "it"
+// Floating logo billboard: our own wordmark on a plaque (never "OpenGL")
+const logoTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, TEX, TEX);
+  g.fillStyle = '#1c2440';
+  g.beginPath(); g.roundRect(3, 13, 58, 38, 5); g.fill();
+  g.lineWidth = 3; g.strokeStyle = '#b9c4de'; g.stroke();
+  g.fillStyle = '#ffffff'; g.font = 'bold 12px monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('POCKET', 32, 26);
+  g.fillStyle = '#ffd76a';
+  g.fillText('MAZE', 32, 41);
+  g.fillStyle = '#ffd23e';
+  g.beginPath(); g.arc(32, 8, 3, 0, 7); g.fill();
+  return g.getImageData(0, 0, TEX, TEX).data;
+})();
+// Floating rocks: 8 pre-rendered frames of a rotating faceted polyhedron
+const rockTexFrames = [];
+for (let f = 0; f < 8; f++){
+  rockTexFrames.push(makeTex(g => {
+    g.clearRect(0, 0, TEX, TEX);
+    const a = f / 8 * Math.PI * 2;
+    const cx = 32 + Math.cos(a) * 5, cy = 32 + Math.sin(a) * 5;
+    const pts = [];
+    for (let k = 0; k < 7; k++){
+      const ang = a + k * Math.PI * 2 / 7;
+      const r = k % 2 === 0 ? 23 : 15.5;
+      pts.push([32 + Math.cos(ang) * r, 32 + Math.sin(ang) * r]);
+    }
+    for (let k = 0; k < 7; k++){
+      const p0 = pts[k], p1 = pts[(k + 1) % 7];
+      const shade = 108 + ((k * 41 + f * 31) % 95);
+      g.fillStyle = 'rgb(' + shade + ',' + shade + ',' + (shade + 10) + ')';
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]);
+      g.closePath(); g.fill();
+      g.strokeStyle = '#33333d'; g.lineWidth = 1.5; g.stroke();
+    }
+  }));
+}
 
 /* ================= Renderer (240x160 framebuffer, upscaled) ================= */
 const VW = 240, VH = 160, HORIZON = VH / 2;
@@ -252,14 +542,102 @@ const state = {
   mazeNum: 0, maze: null,
   px: 1.5, py: 1.5, dirX: 1, dirY: 0, planeX: 0, planeY: 0.66,
   paused: false, menu: false, cleared: 0, clearTimer: 0,
-  keys: {}, dragTurn: 0
+  keys: {}, dragTurn: 0,
+  // expansion state
+  time: 0, mode: 'classic', modeMenu: false, menuSel: 0,
+  flipped: false, notice: null,
+  rat: null, rocks: [], logos: [], panels: null, mazeExtras: null, mazeRng: null,
+  ghost: null, ghostActive: false, ghostSpawn: null, ghostGrace: 0, ghostTickT: 0, catches: 0,
+  runner: null, tag: null,
+  stepSndT: 0, turnSndT: 0, soundLog: []
 };
+function notice(title, sub, t){
+  state.notice = { title, sub: sub || '', t: t || 2.2 };
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
 function newMaze(){
   state.mazeNum++;
   state.maze = generateMaze(11, state.seedBase + state.mazeNum * 7919);
   state.px = state.maze.spawn.x; state.py = state.maze.spawn.y;
   state.dirX = 1; state.dirY = 0; state.planeX = 0; state.planeY = 0.66;
-  const el = document.getElementById('count'); if (el) el.textContent = state.mazeNum;
+  spawnExtras();
+  if (state.mode === 'ghost' && state.ghostActive) sfx.chaseStart();
+  updateHUD(true);
+}
+/* Place the extras + mode actors for the current maze (original art only) */
+function spawnExtras(){
+  const m = state.maze, T = m.T;
+  const rng = mulberry32(state.seedBase + state.mazeNum * 104729 + 977);
+  state.mazeRng = rng;
+  const openTiles = [];
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++)
+    if (m.grid[y * T + x] === 0) openTiles.push([x, y]);
+  const distMap = bfsDist(1, 1);
+  state.mazeExtras = { openTiles, distMap };
+  const exitTile = [2 * m.exit.cellX + 1, 2 * m.exit.cellY + 1];
+  const used = new Set([1 * T + 1, exitTile[1] * T + exitTile[0]]);
+  function pickTile(minD){
+    const cand = openTiles.filter(([x, y]) => distMap[y * T + x] >= minD && !used.has(y * T + x));
+    if (!cand.length) return null;
+    const t = cand[Math.floor(rng() * cand.length)];
+    used.add(t[1] * T + t[0]);
+    return t;
+  }
+  // Floating rocks (flip on contact) and logo billboards
+  state.rocks = [];
+  for (let i = 0; i < 3; i++){
+    const t = pickTile(5);
+    if (t) state.rocks.push({ x: t[0] + 0.5, y: t[1] + 0.5, phase: rng() * 7, armed: true, inside: false });
+  }
+  state.logos = [];
+  for (let i = 0; i < 2; i++){
+    const t = pickTile(3);
+    if (t) state.logos.push({ x: t[0] + 0.5, y: t[1] + 0.5 });
+  }
+  // Wandering rat (harmless)
+  const rt = pickTile(6);
+  state.rat = rt ? makeAgent(rt[0] + 0.5, rt[1] + 0.5, 2.4) : null;
+  // Globe wall panels: a few wall tiles bordering open space
+  const panelCand = [];
+  for (let y = 1; y < T - 1; y++) for (let x = 1; x < T - 1; x++){
+    if (m.grid[y * T + x] !== 1) continue;
+    if (m.grid[y * T + x - 1] === 0 || m.grid[y * T + x + 1] === 0 ||
+        m.grid[(y - 1) * T + x] === 0 || m.grid[(y + 1) * T + x] === 0)
+      panelCand.push(y * T + x);
+  }
+  for (let i = panelCand.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = panelCand[i]; panelCand[i] = panelCand[j]; panelCand[j] = tmp;
+  }
+  state.panels = new Set(panelCand.slice(0, 7));
+  // Ghost (Ghost Chase mode, mazes 1-5 only — past 5 is undecided by design)
+  state.ghostActive = state.mode === 'ghost' && state.mazeNum <= 5;
+  state.ghost = null; state.ghostSpawn = null; state.ghostGrace = 0;
+  if (state.ghostActive){
+    const target = 0.75 * distMap[exitTile[1] * T + exitTile[0]];
+    let best = null, bestErr = 1e9;
+    for (const [x, y] of openTiles){
+      const d = distMap[y * T + x];
+      if (d < 4) continue;
+      const err = Math.abs(d - target);
+      if (err < bestErr){ bestErr = err; best = [x, y]; }
+    }
+    if (best){
+      const speed = Math.min(2.5, 2.0 + 0.09 * (state.mazeNum - 1));
+      state.ghost = makeAgent(best[0] + 0.5, best[1] + 0.5, speed);
+      state.ghostSpawn = { x: best[0] + 0.5, y: best[1] + 0.5 };
+    } else state.ghostActive = false;
+  }
+  // Tag runner
+  state.runner = null;
+  if (state.mode === 'tag'){
+    const t = pickTile(8) || pickTile(4);
+    if (t){ state.runner = makeAgent(t[0] + 0.5, t[1] + 0.5, 2.55); }
+  }
+  state.flipped = false;
 }
 function isWall(x, y){
   const m = state.maze;
@@ -267,9 +645,36 @@ function isWall(x, y){
   if (tx < 0 || ty < 0 || tx >= m.T || ty >= m.T) return true;
   return m.grid[ty * m.T + tx] === 1;
 }
+/* ================= Modes ================= */
+function startMode(mode){
+  state.mode = mode;
+  state.mazeNum = 0; state.cleared = 0; state.catches = 0;
+  state.clearTimer = 0; // a mode switch is a fresh start — never inherit a clear banner freeze
+  state.modeMenu = false; state.keys = {}; state.dragTurn = 0;
+  if (mode === 'tag'){
+    state.tag = { scoreP: 0, scoreR: 0, timeLeft: 90, playerIsIt: true,
+      cooldown: 0, grace: 0, phase: 'play', overT: 0 };
+  }
+  newMaze();
+  if (mode === 'ghost') notice('GHOST CHASE', 'Reach the star — do not get caught', 2.4);
+  if (mode === 'tag') notice('TAG', "You're it — tag the runner!", 2.4);
+  updateHUD(true);
+}
 /* Movement with axis-separated collision -> wall sliding */
 function step(dt){
-  if (state.paused || state.menu) return;
+  state.time += dt;
+  /* Screensaver time: accrues whenever the page is open and stepping,
+     in any menu or mode. Drives the (openly listed) Ghost Chase unlock. */
+  save.saverSeconds += dt;
+  step._saveT = (step._saveT || 0) + dt;
+  if (step._saveT > 5){ step._saveT = 0; persist(); }
+  if (!save.ghostUnlocked && save.saverSeconds >= UNLOCK_SECONDS){
+    save.ghostUnlocked = true; persist();
+    notice('GHOST CHASE UNLOCKED!', 'Find it in the mode menu — Tab', 3);
+    sfx.unlock();
+  }
+  if (state.notice && state.notice.t > 0) state.notice.t -= dt;
+  if (state.paused || state.menu || state.modeMenu) return;
   if (state.clearTimer > 0){ state.clearTimer -= dt; if (state.clearTimer <= 0) newMaze(); return; }
   const ROT = 2.5, SPD = 3.0, R = 0.2;
   let rot = 0;
@@ -301,12 +706,184 @@ function step(dt){
         !isWall(state.px + R - 0.01, ny + Math.sign(my) * R) &&
         !isWall(state.px, ny + Math.sign(my) * R)) state.py = ny;
   }
-  // Exit reached?
-  const ex = state.maze.exit.x - state.px, ey = state.maze.exit.y - state.py;
-  if (ex * ex + ey * ey < 0.45 * 0.45){
-    state.cleared++; state.clearTimer = 1.8;
+  // Game & Watch style movement sounds (only when sound is on):
+  // a soft step tick while walking, a mellow blip while turning
+  if (mx || my){
+    state.stepSndT -= dt;
+    if (state.stepSndT <= 0){ sfx.step(); state.stepSndT = 0.30; }
+  } else state.stepSndT = 0;
+  if (rot){
+    state.turnSndT -= dt;
+    if (state.turnSndT <= 0){ sfx.turn(); state.turnSndT = 0.22; }
+  } else state.turnSndT = 0;
+  // Exit reached? (Tag has no exit objective)
+  if (state.mode !== 'tag'){
+    const ex = state.maze.exit.x - state.px, ey = state.maze.exit.y - state.py;
+    if (ex * ex + ey * ey < 0.45 * 0.45){
+      state.cleared++; state.clearTimer = 1.8;
+      sfx.clear();
+      if (state.mode === 'ghost' && state.ghostActive){
+        save.ghostClears++; persist();
+        if (!save.tagUnlocked){
+          save.tagUnlocked = true; persist();
+          notice('TAG UNLOCKED!', 'Find it in the mode menu — Tab', 3);
+          sfx.unlock();
+        }
+      }
+    }
+  }
+  extrasUpdate(dt);
+}
+/* ================= Extras + actors update ================= */
+function extrasUpdate(dt){
+  // Wandering rat: picks random open tiles and ambles between them
+  const rat = state.rat;
+  if (rat){
+    if (!rat.path || rat.pathI >= rat.path.length){
+      const tiles = state.mazeExtras.openTiles;
+      const t = tiles[Math.floor(state.mazeRng() * tiles.length)];
+      setPath(rat, tileBFS(Math.floor(rat.x), Math.floor(rat.y), t[0], t[1]));
+    }
+    agentStep(rat, dt);
+  }
+  // Floating rocks: walking into one flips the world. Edge-triggered
+  // (must enter the radius) and re-armed only after leaving it, so a
+  // flip can never double-fire while standing on the rock.
+  for (const rock of state.rocks){
+    const dx = rock.x - state.px, dy = rock.y - state.py;
+    const d2 = dx * dx + dy * dy;
+    const inside = d2 < 0.55 * 0.55;
+    if (inside && !rock.inside && rock.armed){
+      state.flipped = !state.flipped;
+      rock.armed = false;
+      notice(state.flipped ? 'UPSIDE DOWN!' : 'RIGHT SIDE UP AGAIN',
+        'The rock flipped your world', 1.8);
+      sfx.flip();
+    }
+    if (d2 > 1.3 * 1.3) rock.armed = true;
+    rock.inside = inside;
+  }
+  // Ghost chase
+  if (state.ghostActive && state.ghost){
+    const g = state.ghost;
+    if (state.ghostGrace > 0) state.ghostGrace -= dt;
+    else {
+      const ptx = Math.floor(state.px), pty = Math.floor(state.py);
+      const pKey = pty * 1000 + ptx;
+      if (pKey !== g.lastPKey || !g.path || g.pathI >= g.path.length){
+        g.lastPKey = pKey;
+        setPath(g, tileBFS(Math.floor(g.x), Math.floor(g.y), ptx, pty));
+      }
+      agentStep(g, dt);
+      const dx = g.x - state.px, dy = g.y - state.py;
+      if (dx * dx + dy * dy < 0.5 * 0.5) onCaught();
+    }
+    // Ghost-near ticking: quiet Octopus-style ticks while it is close
+    const gdx = state.ghost.x - state.px, gdy = state.ghost.y - state.py;
+    state.ghostTickT -= dt;
+    if (gdx * gdx + gdy * gdy < 4.5 * 4.5 && state.ghostTickT <= 0){
+      sfx.ghostTick(); state.ghostTickT = 0.38;
+    }
+  }
+  // Tag
+  if (state.mode === 'tag' && state.tag && state.runner) tagUpdate(dt);
+}
+function onCaught(){
+  state.catches++;
+  state.px = state.maze.spawn.x; state.py = state.maze.spawn.y;
+  if (state.ghost && state.ghostSpawn){
+    state.ghost.x = state.ghostSpawn.x; state.ghost.y = state.ghostSpawn.y;
+    state.ghost.path = null; state.ghost.lastPKey = -1;
+  }
+  state.ghostGrace = 1.0;
+  notice('CAUGHT!', 'The ghost got you — back to the start', 2);
+  sfx.caught();
+}
+function fleeTarget(ptx, pty){
+  const m = state.maze, T = m.T;
+  const dist = bfsDist(ptx, pty);
+  let best = null, bestD = -1;
+  for (const [x, y] of state.mazeExtras.openTiles){
+    const d = dist[y * T + x];
+    if (d >= 5 && d <= 14 && d > bestD){ bestD = d; best = [x, y]; }
+  }
+  if (!best){
+    for (const [x, y] of state.mazeExtras.openTiles){
+      const d = dist[y * T + x];
+      if (d > bestD){ bestD = d; best = [x, y]; }
+    }
+  }
+  return best;
+}
+function tagUpdate(dt){
+  const t = state.tag, r = state.runner;
+  if (t.cooldown > 0) t.cooldown -= dt;
+  if (t.grace > 0) t.grace -= dt;
+  if (t.phase === 'over'){
+    t.overT -= dt;
+    if (t.overT <= 0){
+      t.scoreP = 0; t.scoreR = 0; t.timeLeft = 90;
+      t.playerIsIt = true; t.phase = 'play'; t.cooldown = 0; t.grace = 0;
+      state.mazeNum = 0; newMaze();
+      notice('TAG — NEW MATCH', "You're it — tag the runner!", 2.2);
+    }
+    return;
+  }
+  t.timeLeft -= dt;
+  if (t.timeLeft <= 0){
+    t.timeLeft = 0; t.phase = 'over'; t.overT = 5;
+    if (t.scoreP > t.scoreR){ notice('TIME! YOU WIN THE MATCH', 'You ' + t.scoreP + ' — Runner ' + t.scoreR, 4); sfx.clear(); }
+    else if (t.scoreR > t.scoreP){ notice('TIME! THE RUNNER WINS', 'You ' + t.scoreP + ' — Runner ' + t.scoreR, 4); sfx.gameOver(); }
+    else { notice("TIME! IT'S A TIE", 'You ' + t.scoreP + ' — Runner ' + t.scoreR, 4); sfx.tag(); }
+    return;
+  }
+  const ptx = Math.floor(state.px), pty = Math.floor(state.py);
+  const pKey = pty * 1000 + ptx;
+  const frozen = t.grace > 0 && !t.playerIsIt; // new "it" runner gets a beat
+  if (!frozen){
+    r.speed = t.playerIsIt ? 2.55 : 2.7;
+    if (pKey !== r.lastPKey || !r.path || r.pathI >= r.path.length){
+      r.lastPKey = pKey;
+      if (t.playerIsIt){
+        const ft = fleeTarget(ptx, pty);
+        if (ft) setPath(r, tileBFS(Math.floor(r.x), Math.floor(r.y), ft[0], ft[1]));
+      } else {
+        setPath(r, tileBFS(Math.floor(r.x), Math.floor(r.y), ptx, pty));
+      }
+    }
+    agentStep(r, dt);
+  }
+  const dx = r.x - state.px, dy = r.y - state.py;
+  if (t.cooldown <= 0 && dx * dx + dy * dy < 0.55 * 0.55){
+    if (t.playerIsIt) t.scoreP++; else t.scoreR++;
+    t.playerIsIt = !t.playerIsIt;
+    t.cooldown = 1.5; t.grace = 1.2; r.path = null; r.lastPKey = -1;
+    notice(t.playerIsIt ? 'THE RUNNER TAGGED YOU!' : 'YOU TAGGED THE RUNNER!',
+      t.playerIsIt ? "Now YOU'RE IT — catch it!" : 'Now RUN — it is coming for you!', 2);
+    sfx.tag();
+    updateHUD(true);
   }
 }
+/* ================= HUD ================= */
+let hudEl = null, hudCache = '';
+function updateHUD(force){
+  if (!hudEl) hudEl = document.getElementById('hud');
+  if (!hudEl) return;
+  let h;
+  if (state.mode === 'tag' && state.tag){
+    const t = state.tag;
+    h = 'TAG · Maze ' + state.mazeNum + ' · You ' + t.scoreP + ' — Runner ' + t.scoreR +
+        ' · ' + fmtTime(t.timeLeft) + ' · ' + (t.playerIsIt ? "YOU'RE IT" : 'RUN!');
+  } else if (state.mode === 'ghost'){
+    h = 'GHOST CHASE · Maze ' + state.mazeNum +
+        (state.ghostActive ? ' · the ghost is hunting · caught ' + state.catches + '×' : ' · no ghost on this maze') +
+        ' · find the gold star';
+  } else {
+    h = 'Maze ' + state.mazeNum + ' · find the gold star';
+  }
+  if (force || h !== hudCache){ hudCache = h; hudEl.textContent = h; }
+}
+/* ================= Render ================= */
 function render(){
   const m = state.maze;
   // Ceiling (grey, distance-darkened toward horizon) + floor casting
@@ -339,7 +916,8 @@ function render(){
       fx += stepX; fy += stepY;
     }
   }
-  // Walls (DDA raycast, textured, N/S vs E/W shading + distance shading)
+  // Walls (DDA raycast, textured, N/S vs E/W shading + distance shading;
+  // flagged wall tiles use the globe panel texture instead of brick)
   for (let x = 0; x < VW; x++){
     const cam = 2 * x / VW - 1;
     const rdx = state.dirX + state.planeX * cam, rdy = state.dirY + state.planeY * cam;
@@ -364,22 +942,40 @@ function render(){
     if (side === 0 && rdx > 0) tx = TEX - 1 - tx;
     if (side === 1 && rdy < 0) tx = TEX - 1 - tx;
     const shade = (side === 1 ? 0.72 : 1.0) * Math.max(0.18, 1 - dist / 16);
+    const wallTex = state.panels && state.panels.has(mapY * m.T + mapX) ? globeTex : brickTex;
     const texStep = TEX / lineH;
     let texPos = (y0 - HORIZON + lineH / 2) * texStep;
     for (let y = y0; y <= y1; y++){
       const ty = Math.floor(texPos) & (TEX - 1); texPos += texStep;
-      const [r, g, b] = texPixel(brickTex, tx, ty);
+      const [r, g, b] = texPixel(wallTex, tx, ty);
       pix[y * VW + x] = ABGR(r * shade | 0, g * shade | 0, b * shade | 0);
     }
   }
-  // Sprites (exit star, start rug), far to near, zbuffer-clipped per column
-  const sprites = [
-    { x: m.exit.x, y: m.exit.y, tex: starTex, scale: 0.62, vMove: -8 },
-    { x: m.spawn.x, y: m.spawn.y, tex: startTex, scale: 0.5, vMove: 46 }
-  ].map(s => ({ ...s, d2: (s.x - state.px) ** 2 + (s.y - state.py) ** 2 }))
-   .sort((a, b) => b.d2 - a.d2);
+  // Sprites, far to near, zbuffer-clipped per column
+  const sprites = [];
+  if (state.mode !== 'tag')
+    sprites.push({ x: m.exit.x, y: m.exit.y, tex: starTex, scale: 0.62, vMove: -8 });
+  sprites.push({ x: m.spawn.x, y: m.spawn.y, tex: startTex, scale: 0.5, vMove: 46 });
+  if (state.rat)
+    sprites.push({ x: state.rat.x, y: state.rat.y, tex: ratTex, scale: 0.5, vMove: 32 });
+  for (const rock of state.rocks)
+    sprites.push({ x: rock.x, y: rock.y,
+      tex: rockTexFrames[Math.floor(state.time * 2.5 + rock.phase) % 8],
+      scale: 0.55, vMove: -2 });
+  for (const logo of state.logos)
+    sprites.push({ x: logo.x, y: logo.y, tex: logoTex, scale: 0.9, vMove: -4 });
+  if (state.ghostActive && state.ghost)
+    sprites.push({ x: state.ghost.x, y: state.ghost.y, tex: ghostTex, scale: 0.72,
+      vMove: -6 + Math.sin(state.time * 3) * 3 });
+  if (state.mode === 'tag' && state.runner)
+    sprites.push({ x: state.runner.x, y: state.runner.y,
+      tex: state.tag && state.tag.playerIsIt ? runnerTex : runnerItTex,
+      scale: 0.62, vMove: 8 + Math.sin(state.time * 6) * 2 });
+  const sorted = sprites
+    .map(s => ({ ...s, d2: (s.x - state.px) ** 2 + (s.y - state.py) ** 2 }))
+    .sort((a, b) => b.d2 - a.d2);
   const invDet = 1 / (state.planeX * state.dirY - state.dirX * state.planeY);
-  for (const s of sprites){
+  for (const s of sorted){
     const relX = s.x - state.px, relY = s.y - state.py;
     const trX = invDet * (state.dirY * relX - state.dirX * relY);
     const trY = invDet * (-state.planeY * relX + state.planeX * relY);
@@ -405,15 +1001,41 @@ function render(){
   }
   fbCtx.putImageData(fb, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(fbCanvas, 0, 0, canvas.width, canvas.height);
+  if (state.flipped){
+    /* World flip: mirror the composed 3D view top-to-bottom, so floor
+       and ceiling trade places. Overlays below are drawn after the
+       blit and stay upright. */
+    ctx.save();
+    ctx.translate(0, canvas.height);
+    ctx.scale(1, -1);
+    ctx.drawImage(fbCanvas, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  } else {
+    ctx.drawImage(fbCanvas, 0, 0, canvas.width, canvas.height);
+  }
   // Overlays
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (state.mode === 'tag' && state.tag && !state.modeMenu && !state.paused){
+    const t = state.tag;
+    ctx.fillStyle = 'rgba(10,8,20,0.66)'; ctx.fillRect(0, 0, canvas.width, 24);
+    ctx.font = '13px monospace'; ctx.fillStyle = '#e8e2f2';
+    ctx.textAlign = 'left';
+    ctx.fillText('YOU ' + t.scoreP + ' — RUNNER ' + t.scoreR, 8, 13);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtTime(t.timeLeft), canvas.width - 8, 13);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = t.playerIsIt ? '#ffd76a' : '#ff9d9d';
+    ctx.fillText(t.phase === 'over' ? 'MATCH OVER' : (t.playerIsIt ? "YOU'RE IT!" : 'RUN!'), canvas.width/2, 13);
+    ctx.textAlign = 'center';
+  }
   if (state.clearTimer > 0){
     ctx.fillStyle = 'rgba(10,8,20,0.55)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 30px monospace';
     ctx.fillText('MAZE ' + state.mazeNum + ' CLEARED!', canvas.width/2, canvas.height/2 - 16);
     ctx.fillStyle = '#e8e2f2'; ctx.font = '15px monospace';
     ctx.fillText('Solved: ' + state.cleared + ' — next maze coming up…', canvas.width/2, canvas.height/2 + 18);
+  } else if (state.modeMenu){
+    drawModeMenu();
   } else if (state.paused){
     ctx.fillStyle = 'rgba(10,8,20,0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 34px monospace';
@@ -430,20 +1052,105 @@ function render(){
     ctx.fillStyle = '#a99fc4'; ctx.font = '12px monospace';
     ctx.fillText('Full bundle lives on the main demo page — M or Esc to return', canvas.width/2, 300);
   }
+  if (state.notice && state.notice.t > 0 && state.clearTimer <= 0 && !state.modeMenu){
+    const n = state.notice;
+    ctx.fillStyle = 'rgba(10,8,20,0.62)';
+    ctx.fillRect(0, canvas.height/2 - 64, canvas.width, 56);
+    ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 21px monospace';
+    ctx.fillText(n.title, canvas.width/2, canvas.height/2 - 46);
+    if (n.sub){
+      ctx.fillStyle = '#e8e2f2'; ctx.font = '13px monospace';
+      ctx.fillText(n.sub, canvas.width/2, canvas.height/2 - 22);
+    }
+  }
+}
+/* Mode menu: every mode listed from the start, locked ones greyed with
+   their unlock condition printed underneath — upfront, not hidden. */
+const MENU_ROWS = [
+  { id: 'classic', name: 'CLASSIC MAZE' },
+  { id: 'ghost',   name: 'GHOST CHASE' },
+  { id: 'tag',     name: 'TAG' },
+  { id: 'sound',   name: 'SOUND' }
+];
+function menuRowInfo(row){
+  if (row.id === 'classic')
+    return { locked: false, sub: 'The maze as it is — find the gold star.' };
+  if (row.id === 'ghost')
+    return save.ghostUnlocked
+      ? { locked: false, sub: 'One ghost hunts you on mazes 1–5. Do not get caught.' }
+      : { locked: true, sub: 'LOCKED — ' + fmtTime(UNLOCK_SECONDS) + ' total in the screensaver · so far ' + fmtTime(save.saverSeconds) };
+  if (row.id === 'tag')
+    return save.tagUnlocked
+      ? { locked: false, sub: 'Tag the runner, then run — 90 second matches.' }
+      : { locked: true, sub: 'LOCKED — clear a maze in Ghost Chase first' };
+  return { locked: false, sub: save.soundOn ? 'ON — soft Game & Watch style beeps' : 'OFF — tap to enable soft beeps' };
+}
+function drawModeMenu(){
+  ctx.fillStyle = 'rgba(10,8,20,0.85)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 22px monospace';
+  ctx.fillText('GAME MODES', canvas.width/2, 36);
+  ctx.fillStyle = '#a99fc4'; ctx.font = '12px monospace';
+  ctx.fillText('Up / Down + Enter · Tab or Esc to close', canvas.width/2, 58);
+  MENU_ROWS.forEach((row, i) => {
+    const info = menuRowInfo(row);
+    const yTop = 76 + i * 54;
+    if (i === state.menuSel){
+      ctx.fillStyle = 'rgba(93,74,148,0.55)';
+      ctx.fillRect(28, yTop - 4, canvas.width - 56, 48);
+      ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2;
+      ctx.strokeRect(28, yTop - 4, canvas.width - 56, 48);
+    }
+    ctx.font = 'bold 17px monospace';
+    ctx.fillStyle = info.locked ? '#6f6391' : '#e8e2f2';
+    ctx.fillText(row.name + (state.mode === row.id ? '  ·  playing' : ''), canvas.width/2, yTop + 13);
+    ctx.font = '12px monospace';
+    ctx.fillStyle = info.locked ? '#57506e' : '#a99fc4';
+    ctx.fillText(info.sub, canvas.width/2, yTop + 33);
+  });
+  ctx.fillStyle = '#a99fc4'; ctx.font = '12px monospace';
+  ctx.fillText('Unlocks are earned in the open — no hidden Easter eggs here.', canvas.width/2, 302);
+}
+function activateMenuRow(){
+  const row = MENU_ROWS[state.menuSel];
+  if (!row) return;
+  if (row.id === 'sound'){ toggleSound(); return; }
+  if (menuRowInfo(row).locked){ sfx.step(); return; }
+  startMode(row.id);
 }
 
 /* ================= Input ================= */
 addEventListener('keydown', e => {
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if (state.modeMenu){
+    if (e.code === 'ArrowUp'){ state.menuSel = (state.menuSel + MENU_ROWS.length - 1) % MENU_ROWS.length; return; }
+    if (e.code === 'ArrowDown'){ state.menuSel = (state.menuSel + 1) % MENU_ROWS.length; return; }
+    if (e.code === 'Enter'){ activateMenuRow(); return; }
+    if (e.code === 'Tab' || e.code === 'Escape'){ state.modeMenu = false; e.preventDefault(); return; }
+    return; // swallow everything else while the mode menu is open
+  }
+  if (e.code === 'Tab'){ state.modeMenu = true; state.keys = {}; state.dragTurn = 0; e.preventDefault(); return; }
+  if (e.code === 'KeyN'){ toggleSound(); return; }
   if (e.code === 'Escape' && state.menu){ state.menu = false; }
   else if (e.code === 'KeyP' || e.code === 'Escape'){ state.paused = !state.paused; }
   else if (e.code === 'KeyM'){ state.menu = !state.menu; }
   state.keys[e.code] = true;
 });
 addEventListener('keyup', e => { state.keys[e.code] = false; });
-// Drag to turn
+// Drag to turn (and mode-menu clicks)
 let dragX = null;
-canvas.addEventListener('pointerdown', e => { dragX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => {
+  if (state.modeMenu){
+    try {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * canvas.width / rect.width;
+      const cy = (e.clientY - rect.top) * canvas.height / rect.height;
+      const row = Math.floor((cy - 72) / 54);
+      if (row >= 0 && row < MENU_ROWS.length){ state.menuSel = row; activateMenuRow(); }
+    } catch (err) {}
+    return;
+  }
+  dragX = e.clientX; canvas.setPointerCapture(e.pointerId);
+});
 canvas.addEventListener('pointermove', e => {
   if (dragX === null) return;
   state.dragTurn = Math.max(-1, Math.min(1, (e.clientX - dragX) / 40));
@@ -466,7 +1173,7 @@ newMaze();
 let last = performance.now(), fpsFrames = 0, fpsTime = 0, fps = 0;
 function frame(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  step(dt); render();
+  step(dt); render(); updateHUD(false);
   fpsFrames++; fpsTime += dt;
   if (fpsTime >= 0.5){ fps = Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
   requestAnimationFrame(frame);
@@ -475,6 +1182,8 @@ requestAnimationFrame(frame);
 
 /* Test hook (headless harness): not used by gameplay */
 window.__MAZE__ = { state, generateMaze, step, render, newMaze, isWall,
+  save, store, persist, sfx, toggleSound, startMode, tileBFS, bfsDist,
+  UNLOCK_SECONDS,
   get fps(){ return fps; } };
 </script>
 <script data-goatcounter="https://xaldors.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
